@@ -362,6 +362,10 @@ button { cursor: pointer; }
   .carta:not(.folha) .destaque .grande { font-size: clamp(72px, 7vw, 104px); }
 }
 
+/* celular: o texto da vez fica só para leitores de tela (as etiquetas do gráfico já dizem entrada e saída) */
+@media (max-width: 899px) {
+  .replay-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; flex: none; }
+}
 /* celulares baixos (ex.: 375x667): a foto 2 precisa caber inteira */
 @media (max-height: 720px) and (max-width: 899px) {
   .barras-caixa { height: 80px; }

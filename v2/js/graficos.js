@@ -480,7 +480,7 @@
       if (!vivo || !W) return;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-      var padE = 8, padD = 8, padT = 66, padB = 24, cw = W - padE - padD, ch = H - padT - padB;
+      var compacto = H < 260, padE = 8, padD = 8, padT = compacto ? 52 : 66, padB = 24, cw = W - padE - padD, ch = H - padT - padB;
       var lo = Math.max(0, Math.floor(start) - 1), hi = Math.min(n - 1, Math.ceil(start + cnt - 1) + 1);
       var min = Infinity, max = -Infinity, k;
       for (k = lo; k <= hi; k++) {
@@ -594,13 +594,13 @@
       var xs = X(J), ys = Y(caso.saida), moeda = simbolo(o.moeda);
       var big = (ok ? "✓ " : "✗ ") + pct(resultado);
       var quando = dias + (sem ? (dias === 1 ? " semana depois" : " semanas depois") : (dias === 1 ? " pregão depois" : " pregões depois"));
-      var wB = Math.max(big.length * 13.5 + 26, quando.length * 6.6 + 24), hB = 52;
+      var wB = Math.max(big.length * (compacto ? 11 : 13.5) + 26, quando.length * 6.6 + 24), hB = compacto ? 42 : 52;
       if (fim) {
         // selo grande primeiro: ocupa o topo e as etiquetas desviam dele
         var bB = pill(W / 2, 8 + hB / 2, wB, hB, cor, C.fundo);
-        var t1 = el("text", { x: bB.x + wB / 2, y: bB.y + 26, "text-anchor": "middle", fill: cor, "font-size": 22, "font-weight": 800 }, svg);
+        var t1 = el("text", { x: bB.x + wB / 2, y: bB.y + (compacto ? 21 : 26), "text-anchor": "middle", fill: cor, "font-size": compacto ? 18 : 22, "font-weight": 800 }, svg);
         t1.textContent = big;
-        var t2 = el("text", { x: bB.x + wB / 2, y: bB.y + 43, "text-anchor": "middle", fill: C.fraco, "font-size": 11.5 }, svg);
+        var t2 = el("text", { x: bB.x + wB / 2, y: bB.y + (compacto ? 36 : 43), "text-anchor": "middle", fill: C.fraco, "font-size": 11.5 }, svg);
         t2.textContent = quando;
         // texto dentro da faixa (venda: o lucro vem da queda)
         if (venda && ok && xs - xe > 120 && Math.abs(ys - ye) > 20) {
@@ -611,7 +611,7 @@
       // pontos de entrada (sempre) e de saída (no fim)
       if (xe > -40 && xe < W + 40) el("circle", { cx: xe, cy: ye, r: 6, fill: C.verde, stroke: C.fundo, "stroke-width": 2 }, svg);
       if (fim) {
-        var yMinL = padT - 6;
+        var yMinL = padT - 4;
         var dE = dm(caso.entradaData), dS = dm(caso.saidaData);
         var txtE = "Entrada " + dE + " · " + moeda + preco(caso.entrada), txtS = "Saída " + dS + " · " + moeda + preco(caso.saida);
         var wE = txtE.length * 6.3 + 18, wS = txtS.length * 6.3 + 18;
