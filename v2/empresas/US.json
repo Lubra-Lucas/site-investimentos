@@ -1,0 +1,586 @@
+{
+ "NVDA": {
+  "setor": "Tecnologia",
+  "descricao": "Projeta chips gráficos (GPUs) usados em games e, principalmente, em servidores de inteligência artificial."
+ },
+ "AAPL": {
+  "setor": "Tecnologia",
+  "descricao": "Fabrica o iPhone, o Mac e o iPad e vende serviços como a App Store e o iCloud."
+ },
+ "GOOGL": {
+  "setor": "Tecnologia",
+  "descricao": "Dona do Google, do YouTube e do Android. Ganha principalmente com anúncios e com serviços de nuvem."
+ },
+ "GOOG": {
+  "setor": "Tecnologia",
+  "descricao": "Mesma empresa do GOOGL (Alphabet, dona do Google e do YouTube), em outra classe de ações."
+ },
+ "MSFT": {
+  "setor": "Tecnologia",
+  "descricao": "Faz o Windows, o Office e o Xbox, e oferece computação em nuvem pelo Azure."
+ },
+ "TSM": {
+  "setor": "Semicondutores",
+  "descricao": "A maior fabricante de chips do mundo, de Taiwan. Produz chips para Apple, Nvidia e outras. Negociada nos EUA."
+ },
+ "META": {
+  "setor": "Tecnologia",
+  "descricao": "Dona do Facebook, do Instagram e do WhatsApp. Ganha principalmente com anúncios."
+ },
+ "AVGO": {
+  "setor": "Semicondutores",
+  "descricao": "Fabrica chips e equipamentos de rede usados em celulares, data centers e internet, além de softwares para empresas."
+ },
+ "TSLA": {
+  "setor": "Automóveis",
+  "descricao": "Fabrica carros elétricos, como o Model 3 e o Model Y, além de baterias e painéis solares."
+ },
+ "BRK-A": {
+  "setor": "Holdings e seguros",
+  "descricao": "Holding de Warren Buffett, dona de seguradoras como a Geico e de ferrovias e empresas diversas. Classe A, de preço alto."
+ },
+ "BRK-B": {
+  "setor": "Holdings e seguros",
+  "descricao": "Holding de Warren Buffett, dona de seguradoras como a Geico e de ferrovias e empresas diversas. Classe B, de preço menor."
+ },
+ "LLY": {
+  "setor": "Saúde",
+  "descricao": "Farmacêutica americana que fabrica remédios para diabetes, obesidade e outras doenças, como o Mounjaro."
+ },
+ "MU": {
+  "setor": "Semicondutores",
+  "descricao": "Fabrica chips de memória usados em computadores, celulares e servidores."
+ },
+ "WMT": {
+  "setor": "Varejo",
+  "descricao": "Maior rede de supermercados e lojas de departamento dos EUA, com lojas físicas e vendas online."
+ },
+ "JPM": {
+  "setor": "Bancos",
+  "descricao": "Maior banco dos EUA. Oferece contas, cartões, crédito e serviços de investimento."
+ },
+ "AMD": {
+  "setor": "Semicondutores",
+  "descricao": "Projeta processadores e placas de vídeo para computadores, consoles e servidores."
+ },
+ "XOM": {
+  "setor": "Petróleo e gás",
+  "descricao": "Uma das maiores petroleiras do mundo. Extrai, refina e vende petróleo, gás e combustíveis."
+ },
+ "V": {
+  "setor": "Pagamentos",
+  "descricao": "Opera a rede de cartões Visa, que conecta bancos, lojas e clientes. Não concede crédito."
+ },
+ "ASML": {
+  "setor": "Semicondutores",
+  "descricao": "Empresa holandesa que fabrica as máquinas usadas para produzir chips avançados. Negociada nos EUA."
+ },
+ "JNJ": {
+  "setor": "Saúde",
+  "descricao": "Grande empresa de saúde: fabrica remédios para câncer, imunologia e outras doenças, além de equipamentos médicos."
+ },
+ "MA": {
+  "setor": "Pagamentos",
+  "descricao": "Opera a rede de cartões Mastercard, que conecta bancos, lojas e clientes."
+ },
+ "ABBV": {
+  "setor": "Saúde",
+  "descricao": "Farmacêutica que fabrica remédios para doenças autoimunes e câncer, como o Humira, e o Botox."
+ },
+ "INTC": {
+  "setor": "Semicondutores",
+  "descricao": "Fabrica processadores para computadores e servidores, famosos pela marca Intel Core."
+ },
+ "PLTR": {
+  "setor": "Tecnologia",
+  "descricao": "Vende softwares de análise de dados e inteligência artificial para governos e grandes empresas."
+ },
+ "CVX": {
+  "setor": "Petróleo e gás",
+  "descricao": "Grande petroleira americana. Extrai, refina e vende petróleo, gás e combustíveis."
+ },
+ "CSCO": {
+  "setor": "Tecnologia",
+  "descricao": "Fabrica roteadores, switches e outros equipamentos que fazem a internet e as redes de empresas funcionarem."
+ },
+ "KO": {
+  "setor": "Bebidas",
+  "descricao": "Fabrica e vende bebidas como Coca-Cola, Sprite, Fanta e água Dasani, em mais de 200 países."
+ },
+ "ORCL": {
+  "setor": "Tecnologia",
+  "descricao": "Vende bancos de dados, softwares de gestão para empresas e serviços de computação em nuvem."
+ },
+ "PG": {
+  "setor": "Bens de consumo",
+  "descricao": "Dona de marcas de uso doméstico como Pampers, Gillette, Oral-B, Pantene e Ariel."
+ },
+ "UNH": {
+  "setor": "Saúde",
+  "descricao": "Maior operadora de planos de saúde dos EUA, que também tem clínicas e a Optum, de serviços de saúde."
+ },
+ "MRK": {
+  "setor": "Saúde",
+  "descricao": "Farmacêutica que fabrica remédios e vacinas, como o Keytruda contra câncer e vacinas para crianças."
+ },
+ "BAC": {
+  "setor": "Bancos",
+  "descricao": "Um dos maiores bancos dos EUA. Oferece contas, cartões, crédito e serviços de investimento."
+ },
+ "LRCX": {
+  "setor": "Semicondutores",
+  "descricao": "Fabrica máquinas usadas pelas indústrias de chips para produzir circuitos eletrônicos."
+ },
+ "CAT": {
+  "setor": "Indústria",
+  "descricao": "Fabrica máquinas amarelas de construção e mineração, como escavadeiras e tratores, além de motores."
+ },
+ "AMAT": {
+  "setor": "Semicondutores",
+  "descricao": "Fabrica equipamentos que as fábricas usam para produzir chips e telas."
+ },
+ "GE": {
+  "setor": "Indústria",
+  "descricao": "Fabrica motores de avião e serviços de manutenção para a aviação civil e militar (GE Aerospace)."
+ },
+ "HSBC": {
+  "setor": "Bancos",
+  "descricao": "Um dos maiores bancos do mundo, com sede em Londres e forte presença na Ásia. Negociado nos EUA."
+ },
+ "PM": {
+  "setor": "Tabaco",
+  "descricao": "Fabrica cigarros fora dos EUA, com marcas como Marlboro, e produtos sem fumaça como o IQOS."
+ },
+ "HD": {
+  "setor": "Varejo",
+  "descricao": "Maior rede de lojas de materiais de construção e reforma dos EUA."
+ },
+ "NFLX": {
+  "setor": "Mídia e entretenimento",
+  "descricao": "Serviço de streaming de filmes, séries e documentários, com produções próprias."
+ },
+ "SHEL": {
+  "setor": "Petróleo e gás",
+  "descricao": "Petroleira britânica que extrai, refina e vende petróleo, gás e combustíveis. Negociada nos EUA."
+ },
+ "DELL": {
+  "setor": "Tecnologia",
+  "descricao": "Fabrica e vende computadores, notebooks, servidores e equipamentos de armazenamento de dados."
+ },
+ "NVS": {
+  "setor": "Saúde",
+  "descricao": "Farmacêutica suíça que fabrica remédios para câncer, coração e outras doenças. Negociada nos EUA."
+ },
+ "PANW": {
+  "setor": "Tecnologia",
+  "descricao": "Vende soluções de segurança digital que protegem redes e dados de empresas contra ataques de hackers."
+ },
+ "MS": {
+  "setor": "Bancos",
+  "descricao": "Banco de investimentos americano. Atua em gestão de patrimônio e assessoria a grandes empresas."
+ },
+ "SAP": {
+  "setor": "Tecnologia",
+  "descricao": "Empresa alemã que vende softwares de gestão usados por grandes empresas no mundo todo. Negociada nos EUA."
+ },
+ "RY": {
+  "setor": "Bancos",
+  "descricao": "Maior banco do Canadá. Oferece contas, cartões, crédito e investimentos. Negociado nos EUA."
+ },
+ "BABA": {
+  "setor": "Comércio eletrônico",
+  "descricao": "Gigante chinesa de comércio online, dona de sites como Taobao e Tmall e de serviços de nuvem. Negociada nos EUA."
+ },
+ "RTX": {
+  "setor": "Aeroespacial e defesa",
+  "descricao": "Fabrica motores de avião, sistemas de radar e mísseis para a aviação e para as Forças Armadas."
+ },
+ "MUFG": {
+  "setor": "Bancos",
+  "descricao": "Maior banco do Japão. Oferece contas, crédito e investimentos. Negociado nos EUA."
+ },
+ "GS": {
+  "setor": "Bancos",
+  "descricao": "Banco de investimentos americano. Assessora grandes empresas e governos e atua com gestão de patrimônio."
+ },
+ "AZN": {
+  "setor": "Saúde",
+  "descricao": "Farmacêutica britânico-sueca que fabrica remédios para câncer, diabetes e doenças respiratórias. Negociada nos EUA."
+ },
+ "TM": {
+  "setor": "Automóveis",
+  "descricao": "Montadora japonesa dos carros Toyota e Lexus, uma das maiores do mundo. Negociada nos EUA."
+ },
+ "TXN": {
+  "setor": "Semicondutores",
+  "descricao": "Fabrica chips usados em carros, eletrodomésticos e equipamentos industriais."
+ },
+ "TMO": {
+  "setor": "Saúde",
+  "descricao": "Vende equipamentos e materiais para laboratórios, pesquisa científica e fabricação de remédios."
+ },
+ "WFC": {
+  "setor": "Bancos",
+  "descricao": "Um dos maiores bancos dos EUA. Oferece contas, cartões, financiamento imobiliário e crédito."
+ },
+ "ARM": {
+  "setor": "Semicondutores",
+  "descricao": "Projeta a arquitetura de processadores usada em quase todos os celulares. Ganha licenciando esse projeto a outras empresas."
+ },
+ "GEV": {
+  "setor": "Energia",
+  "descricao": "Fabrica turbinas a gás, equipamentos para redes elétricas e turbinas eólicas. Nasceu da divisão de energia da GE."
+ },
+ "CRWD": {
+  "setor": "Tecnologia",
+  "descricao": "Vende segurança digital em nuvem que protege computadores de empresas contra invasões e vírus."
+ },
+ "LIN": {
+  "setor": "Materiais",
+  "descricao": "Maior fornecedora mundial de gases industriais, como oxigênio e nitrogênio, usados na saúde e na indústria."
+ },
+ "ANET": {
+  "setor": "Tecnologia",
+  "descricao": "Fabrica equipamentos de rede de alta velocidade usados em grandes data centers."
+ },
+ "AMGN": {
+  "setor": "Saúde",
+  "descricao": "Biofarmacêutica americana que fabrica medicamentos para câncer, ossos e doenças inflamatórias."
+ },
+ "IBM": {
+  "setor": "Tecnologia",
+  "descricao": "Vende serviços de tecnologia, consultoria, computação em nuvem e computadores de grande porte."
+ },
+ "SHOP": {
+  "setor": "Tecnologia",
+  "descricao": "Empresa canadense que oferece plataforma para lojistas criarem e administrarem lojas virtuais. Negociada nos EUA."
+ },
+ "KLAC": {
+  "setor": "Semicondutores",
+  "descricao": "Fabrica equipamentos que inspecionam e medem chips durante a produção para encontrar defeitos."
+ },
+ "AXP": {
+  "setor": "Pagamentos",
+  "descricao": "Emite os cartões American Express e opera a rede de pagamentos própria, voltada a clientes de renda alta."
+ },
+ "BHP": {
+  "setor": "Mineração",
+  "descricao": "Gigante de mineração australiana. Produz minério de ferro, cobre e carvão. Negociada nos EUA."
+ },
+ "MRVL": {
+  "setor": "Semicondutores",
+  "descricao": "Projeta chips para redes, data centers e armazenamento de dados."
+ },
+ "C": {
+  "setor": "Bancos",
+  "descricao": "Banco americano com presença global. Oferece cartões, crédito e serviços para grandes empresas."
+ },
+ "CRM": {
+  "setor": "Tecnologia",
+  "descricao": "Vende softwares em nuvem para empresas gerenciarem clientes e vendas, como o Salesforce e o Slack."
+ },
+ "SNDK": {
+  "setor": "Semicondutores",
+  "descricao": "Fabrica memórias flash e SSDs, usados em celulares, computadores e servidores."
+ },
+ "APH": {
+  "setor": "Tecnologia",
+  "descricao": "Fabrica conectores e cabos eletrônicos usados em carros, aviões, celulares e equipamentos industriais."
+ },
+ "TTE": {
+  "setor": "Petróleo e gás",
+  "descricao": "Petroleira francesa que extrai e vende petróleo e gás e também investe em energia elétrica. Negociada nos EUA."
+ },
+ "TD": {
+  "setor": "Bancos",
+  "descricao": "Um dos maiores bancos do Canadá, com forte presença nos EUA. Negociado nos EUA."
+ },
+ "ADI": {
+  "setor": "Semicondutores",
+  "descricao": "Fabrica chips que convertem sinais do mundo real, como som e temperatura, em dados digitais."
+ },
+ "DIS": {
+  "setor": "Mídia e entretenimento",
+  "descricao": "Dona da Disney, Pixar, Marvel e Star Wars, de parques temáticos e do streaming Disney+."
+ },
+ "SAN": {
+  "setor": "Bancos",
+  "descricao": "Banco espanhol com forte presença na Europa e na América Latina, inclusive no Brasil. Negociado nos EUA."
+ },
+ "VZ": {
+  "setor": "Telecomunicações",
+  "descricao": "Uma das maiores operadoras de telefonia celular e internet dos EUA."
+ },
+ "QCOM": {
+  "setor": "Semicondutores",
+  "descricao": "Projeta chips para celulares, como o Snapdragon, e licencia tecnologias de conexão sem fio."
+ },
+ "PEP": {
+  "setor": "Bebidas e alimentos",
+  "descricao": "Fabrica Pepsi, Gatorade e salgadinhos como Doritos, Cheetos e Ruffles."
+ },
+ "ABT": {
+  "setor": "Saúde",
+  "descricao": "Fabrica dispositivos médicos, remédios e alimentos nutricionais, como o sensor de glicose FreeStyle Libre."
+ },
+ "COP": {
+  "setor": "Petróleo e gás",
+  "descricao": "Petroleira americana focada em extrair petróleo e gás natural."
+ },
+ "BLK": {
+  "setor": "Finanças",
+  "descricao": "Maior gestora de investimentos do mundo. Administra fundos, incluindo os ETFs iShares."
+ },
+ "MCD": {
+  "setor": "Restaurantes",
+  "descricao": "Maior rede de fast food do mundo, famosa pelo Big Mac e pelas batatas fritas."
+ },
+ "UNP": {
+  "setor": "Transporte",
+  "descricao": "Uma das maiores ferrovias dos EUA, que transporta cargas como grãos e carvão."
+ },
+ "NVO": {
+  "setor": "Saúde",
+  "descricao": "Farmacêutica dinamarquesa conhecida por remédios para diabetes e obesidade, como Ozempic e Wegovy. Negociada nos EUA."
+ },
+ "DE": {
+  "setor": "Indústria",
+  "descricao": "Fabrica tratores e máquinas agrícolas John Deere, além de equipamentos de construção."
+ },
+ "SCCO": {
+  "setor": "Mineração",
+  "descricao": "Mineradora que produz cobre, além de prata e zinco, com minas no Peru e no México."
+ },
+ "WELL": {
+  "setor": "Imobiliário",
+  "descricao": "Dona de imóveis voltados à saúde, como residências para idosos e prédios médicos, que aluga a operadores."
+ },
+ "PFE": {
+  "setor": "Saúde",
+  "descricao": "Farmacêutica americana que fabrica remédios e vacinas, como a vacina contra a Covid-19 e o Viagra."
+ },
+ "TMUS": {
+  "setor": "Telecomunicações",
+  "descricao": "Operadora de telefonia celular e internet dos EUA, conhecida como T-Mobile."
+ },
+ "PBR": {
+  "setor": "Petróleo e gás",
+  "descricao": "A Petrobras, petroleira brasileira que extrai petróleo e gás e produz combustíveis. Esta é a versão negociada nos EUA."
+ },
+ "BUD": {
+  "setor": "Bebidas",
+  "descricao": "Maior cervejaria do mundo, dona de Budweiser, Stella Artois, Corona e Brahma. Negociada nos EUA."
+ },
+ "NEE": {
+  "setor": "Energia elétrica",
+  "descricao": "Grande empresa de energia elétrica dos EUA, líder em geração eólica e solar."
+ },
+ "TJX": {
+  "setor": "Varejo",
+  "descricao": "Dona de lojas de roupas e itens para casa com preços baixos, como TJ Maxx e Marshalls."
+ },
+ "T": {
+  "setor": "Telecomunicações",
+  "descricao": "Operadora de telefonia celular, internet e fibra óptica dos EUA."
+ },
+ "ACN": {
+  "setor": "Tecnologia",
+  "descricao": "Consultoria que ajuda empresas e governos a usar tecnologia e a modernizar seus negócios."
+ },
+ "DHR": {
+  "setor": "Saúde",
+  "descricao": "Fabrica equipamentos para laboratórios, diagnósticos e tratamento de água."
+ },
+ "SMFG": {
+  "setor": "Bancos",
+  "descricao": "Grande banco japonês que oferece contas, crédito e investimentos. Negociado nos EUA."
+ },
+ "SCHW": {
+  "setor": "Finanças",
+  "descricao": "Corretora e banco americano que oferece contas de investimento e serviços financeiros."
+ },
+ "ISRG": {
+  "setor": "Saúde",
+  "descricao": "Fabrica o robô cirúrgico da Vinci, usado por médicos em cirurgias minimamente invasivas."
+ },
+ "ETN": {
+  "setor": "Indústria",
+  "descricao": "Fabrica equipamentos elétricos, como painéis, disjuntores e sistemas de energia para prédios e data centers."
+ },
+ "BA": {
+  "setor": "Aeroespacial e defesa",
+  "descricao": "Fabrica aviões comerciais, como o 737 e o 787, além de aviões militares e satélites."
+ },
+ "STX": {
+  "setor": "Tecnologia",
+  "descricao": "Fabrica discos rígidos (HDs) para armazenar dados em computadores e grandes data centers."
+ },
+ "NOW": {
+  "setor": "Tecnologia",
+  "descricao": "Vende softwares em nuvem que ajudam empresas a organizar e automatizar tarefas internas e atendimento."
+ },
+ "SONY": {
+  "setor": "Tecnologia e entretenimento",
+  "descricao": "Fabrica PlayStation, TVs e câmeras e atua em filmes e música. Empresa japonesa negociada nos EUA."
+ },
+ "UBS": {
+  "setor": "Bancos",
+  "descricao": "Maior banco da Suíça, focado em gestão de patrimônio para pessoas ricas. Negociado nos EUA."
+ },
+ "BBVA": {
+  "setor": "Bancos",
+  "descricao": "Banco espanhol com presença na Europa e na América Latina. Oferece contas, cartões e crédito. Negociado nos EUA."
+ },
+ "UBER": {
+  "setor": "Tecnologia",
+  "descricao": "Aplicativo que conecta passageiros a motoristas e faz entregas de comida pelo Uber Eats."
+ },
+ "UL": {
+  "setor": "Bens de consumo",
+  "descricao": "Dona de marcas como Dove, Omo, Hellmann's, Knorr e Rexona. Empresa britânica negociada nos EUA."
+ },
+ "MNST": {
+  "setor": "Bebidas",
+  "descricao": "Fabrica bebidas energéticas, como Monster Energy, e parte do resultado vem de parceria com a Coca-Cola."
+ },
+ "CB": {
+  "setor": "Seguros",
+  "descricao": "Uma das maiores seguradoras do mundo, com seguros de imóveis, empresas e acidentes."
+ },
+ "MPC": {
+  "setor": "Petróleo e gás",
+  "descricao": "Refina petróleo e vende combustíveis e derivados, operando refinarias e postos nos EUA."
+ },
+ "WDC": {
+  "setor": "Tecnologia",
+  "descricao": "Fabrica discos rígidos (HDs) usados para armazenar dados em computadores e data centers."
+ },
+ "BP": {
+  "setor": "Petróleo e gás",
+  "descricao": "Petroleira britânica que extrai, refina e vende petróleo, gás e combustíveis. Negociada nos EUA."
+ },
+ "TBB": {
+  "setor": "Títulos de dívida",
+  "descricao": "Título de dívida da AT&T (nota com vencimento em 2066), negociado em bolsa como uma ação. Paga juros ao investidor."
+ },
+ "PGR": {
+  "setor": "Seguros",
+  "descricao": "Seguradora americana conhecida principalmente por seguros de automóveis."
+ },
+ "VRTX": {
+  "setor": "Saúde",
+  "descricao": "Biofarmacêutica que desenvolve remédios para fibrose cística e outras doenças graves."
+ },
+ "LMT": {
+  "setor": "Aeroespacial e defesa",
+  "descricao": "Fabrica aviões de combate como o F-35, mísseis e satélites para forças armadas."
+ },
+ "BTI": {
+  "setor": "Tabaco",
+  "descricao": "Fabricante britânica de cigarros e produtos de nicotina, dona de marcas como Lucky Strike, Dunhill e Vuse. Negociada nos EUA."
+ },
+ "SPGI": {
+  "setor": "Finanças",
+  "descricao": "Fornece notas de crédito (ratings) e dados de mercado, e administra índices como o S&P 500."
+ },
+ "FTNT": {
+  "setor": "Tecnologia",
+  "descricao": "Vende equipamentos e softwares de segurança digital, como firewalls, para proteger redes de empresas."
+ },
+ "MFG": {
+  "setor": "Bancos",
+  "descricao": "Grande grupo financeiro japonês, com o banco Mizuho. Oferece crédito e investimentos. Negociado nos EUA."
+ },
+ "VLO": {
+  "setor": "Petróleo e gás",
+  "descricao": "Refina petróleo e vende gasolina, diesel e outros combustíveis."
+ },
+ "NEM": {
+  "setor": "Mineração",
+  "descricao": "Maior mineradora de ouro do mundo, com minas em vários países."
+ },
+ "MO": {
+  "setor": "Tabaco",
+  "descricao": "Fabricante de cigarros nos EUA, dona da marca Marlboro no país."
+ },
+ "COF": {
+  "setor": "Bancos",
+  "descricao": "Banco americano muito conhecido por cartões de crédito e empréstimos para consumidores."
+ },
+ "BKNG": {
+  "setor": "Turismo",
+  "descricao": "Dona de sites e aplicativos de reservas de hotéis e viagens, como Booking.com, Kayak e Priceline."
+ },
+ "PH": {
+  "setor": "Indústria",
+  "descricao": "Fabrica componentes industriais, como válvulas e sistemas hidráulicos, usados em aviões, fábricas e máquinas."
+ },
+ "BMY": {
+  "setor": "Saúde",
+  "descricao": "Farmacêutica americana que fabrica remédios para câncer e doenças do coração, como Opdivo e Eliquis."
+ },
+ "MDT": {
+  "setor": "Saúde",
+  "descricao": "Fabrica dispositivos médicos, como marca-passos, bombas de insulina e equipamentos para cirurgia."
+ },
+ "CVS": {
+  "setor": "Saúde",
+  "descricao": "Maior rede de farmácias dos EUA, que também opera plano de saúde (Aetna) e gerencia receitas médicas."
+ },
+ "HDB": {
+  "setor": "Bancos",
+  "descricao": "Maior banco privado da Índia. Oferece contas, cartões e crédito. Negociado nos EUA."
+ },
+ "MCK": {
+  "setor": "Saúde",
+  "descricao": "Distribui remédios e materiais médicos para farmácias e hospitais dos EUA."
+ },
+ "PLD": {
+  "setor": "Imobiliário",
+  "descricao": "Dona de galpões logísticos que aluga a empresas de comércio eletrônico e transporte, em vários países."
+ },
+ "PSX": {
+  "setor": "Petróleo e gás",
+  "descricao": "Refina petróleo e vende combustíveis, produtos químicos e lubrificantes."
+ },
+ "PDD": {
+  "setor": "Comércio eletrônico",
+  "descricao": "Empresa chinesa de comércio online, dona do Pinduoduo e do Temu. Negociada nos EUA."
+ },
+ "BMO": {
+  "setor": "Bancos",
+  "descricao": "Um dos maiores bancos do Canadá. Oferece contas, crédito e investimentos. Negociado nos EUA."
+ },
+ "EQNR": {
+  "setor": "Petróleo e gás",
+  "descricao": "Petroleira da Noruega que extrai petróleo e gás no mar e investe em energia renovável. Negociada nos EUA."
+ },
+ "GLW": {
+  "setor": "Tecnologia",
+  "descricao": "Fabrica vidro especial e fibra óptica, como o Gorilla Glass das telas de celulares."
+ },
+ "SYK": {
+  "setor": "Saúde",
+  "descricao": "Fabrica próteses, implantes e equipamentos usados em cirurgias ortopédicas e hospitais."
+ },
+ "ADP": {
+  "setor": "Serviços",
+  "descricao": "Presta serviços de folha de pagamento e gestão de recursos humanos para empresas."
+ },
+ "RIO": {
+  "setor": "Mineração",
+  "descricao": "Gigante de mineração anglo-australiana. Produz principalmente minério de ferro, alumínio e cobre. Negociada nos EUA."
+ },
+ "CNQ": {
+  "setor": "Petróleo e gás",
+  "descricao": "Petroleira canadense que extrai petróleo e gás, inclusive de areias betuminosas. Negociada nos EUA."
+ },
+ "BNS": {
+  "setor": "Bancos",
+  "descricao": "Banco canadense com forte presença na América Latina. Oferece contas, crédito e investimentos. Negociado nos EUA."
+ },
+ "SBUX": {
+  "setor": "Restaurantes",
+  "descricao": "Maior rede de cafeterias do mundo, famosa pelos cafés e frappuccinos."
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "BTC-USD": {
+  "setor": "Criptomoeda",
+  "descricao": "A primeira e mais conhecida criptomoeda. Funciona sem banco central e é usada como reserva de valor e para pagamentos."
+ },
+ "ETH-USD": {
+  "setor": "Contratos inteligentes",
+  "descricao": "Moeda da rede Ethereum, onde rodam aplicativos e contratos automáticos. É usada para pagar as taxas da rede."
+ },
+ "ZEC-USD": {
+  "setor": "Criptomoeda",
+  "descricao": "Criptomoeda focada em privacidade, que permite fazer transações sem mostrar quem enviou e quem recebeu."
+ },
+ "XRP-USD": {
+  "setor": "Criptomoeda",
+  "descricao": "Moeda da rede XRP Ledger, criada para transferências rápidas e baratas entre bancos e pessoas."
+ },
+ "SOL-USD": {
+  "setor": "Contratos inteligentes",
+  "descricao": "Moeda da rede Solana, que roda aplicativos com transações rápidas e taxas baixas."
+ },
+ "NEAR-USD": {
+  "setor": "Contratos inteligentes",
+  "descricao": "Moeda da rede NEAR, que roda aplicativos digitais. Foi pensada para ser fácil de usar."
+ },
+ "HYPE32196-USD": {
+  "setor": "Finanças descentralizadas",
+  "descricao": "Moeda da rede Hyperliquid, plataforma de negociação de criptomoedas sem intermediários."
+ },
+ "UNI7083-USD": {
+  "setor": "Finanças descentralizadas",
+  "descricao": "Moeda da Uniswap, plataforma que permite trocar criptomoedas entre si sem corretora. Dá direito a votar em decisões."
+ },
+ "SUI20947-USD": {
+  "setor": "Contratos inteligentes",
+  "descricao": "Moeda da rede Sui, que roda aplicativos e jogos com transações rápidas."
+ },
+ "QNT-USD": {
+  "setor": "Criptomoeda",
+  "descricao": "Moeda da Quant, que desenvolve tecnologia para conectar diferentes redes blockchain e sistemas de bancos."
+ },
+ "LTC-USD": {
+  "setor": "Criptomoeda",
+  "descricao": "Criptomoeda criada como versão mais rápida do Bitcoin, voltada a pagamentos do dia a dia."
+ },
+ "WLD-USD": {
+  "setor": "Criptomoeda",
+  "descricao": "Moeda do projeto Worldcoin, que busca provar que uma pessoa é humana e não um robô, usando a leitura da íris."
+ },
+ "DOGE-USD": {
+  "setor": "Criptomoeda",
+  "descricao": "Criptomoeda criada como brincadeira, com o cachorro Shiba Inu dos memes. Hoje também é usada em pagamentos."
+ },
+ "ADA-USD": {
+  "setor": "Contratos inteligentes",
+  "descricao": "Moeda da rede Cardano, que roda aplicativos e contratos automáticos. Desenvolvida com base em pesquisa acadêmica."
+ },
+ "TAO22974-USD": {
+  "setor": "Inteligência artificial",
+  "descricao": "Moeda da rede Bittensor, que reúne projetos de inteligência artificial e recompensa quem contribui."
+ },
+ "LINK-USD": {
+  "setor": "Finanças descentralizadas",
+  "descricao": "Moeda da Chainlink, que leva dados do mundo real, como preços, para dentro de contratos inteligentes."
+ },
+ "AVAX-USD": {
+  "setor": "Contratos inteligentes",
+  "descricao": "Moeda da rede Avalanche, que roda aplicativos e permite criar redes próprias com transações rápidas."
+ },
+ "AAVE-USD": {
+  "setor": "Finanças descentralizadas",
+  "descricao": "Moeda da Aave, plataforma onde as pessoas emprestam e tomam emprestadas criptomoedas sem banco."
+ },
+ "XLM-USD": {
+  "setor": "Criptomoeda",
+  "descricao": "Moeda da rede Stellar, criada para enviar dinheiro entre países de forma rápida e barata."
+ },
+ "TIA-USD": {
+  "setor": "Contratos inteligentes",
+  "descricao": "Moeda da Celestia, rede que oferece estrutura para outras blockchains guardarem e organizarem seus dados."
+ },
+ "HBAR-USD": {
+  "setor": "Contratos inteligentes",
+  "descricao": "Moeda da rede Hedera, usada por empresas para pagamentos e aplicativos, com transações rápidas."
+ },
+ "ONDO-USD": {
+  "setor": "Finanças descentralizadas",
+  "descricao": "Moeda da Ondo, que leva ativos tradicionais, como títulos do governo americano, para a blockchain."
+ },
+ "INJ-USD": {
+  "setor": "Finanças descentralizadas",
+  "descricao": "Moeda da rede Injective, voltada a aplicativos financeiros, como negociação de criptomoedas e outros ativos."
+ },
+ "ENA-USD": {
+  "setor": "Finanças descentralizadas",
+  "descricao": "Moeda do protocolo Ethena, que emite uma moeda digital atrelada ao dólar, a USDe."
+ },
+ "CRV-USD": {
+  "setor": "Finanças descentralizadas",
+  "descricao": "Moeda da Curve, plataforma especializada em trocar criptomoedas de valor parecido, como as atreladas ao dólar."
+ },
+ "BCH-USD": {
+  "setor": "Criptomoeda",
+  "descricao": "Criptomoeda criada a partir de uma divisão do Bitcoin, com foco em pagamentos rápidos e baratos."
+ },
+ "ARB11841-USD": {
+  "setor": "Contratos inteligentes",
+  "descricao": "Moeda da Arbitrum, rede que roda sobre o Ethereum para deixar as transações mais rápidas e baratas."
+ },
+ "FIL-USD": {
+  "setor": "Armazenamento de dados",
+  "descricao": "Moeda da rede Filecoin, onde pessoas alugam espaço de seus computadores para guardar arquivos de outros."
+ }
+}

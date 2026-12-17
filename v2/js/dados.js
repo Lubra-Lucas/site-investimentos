@@ -34,9 +34,9 @@
     "mtf-venda": ["Esticada numa queda", "Está em queda e teve uma alta curta e forte no prazo menor."],
     "bb-inf": ["Caiu além do normal", "Fechou abaixo da faixa em que o preço costuma oscilar."],
     "bb-sup": ["Subiu além do normal", "Fechou acima da faixa em que o preço costuma oscilar."],
-    "ifr-sv": ["Caiu muito em pouco tempo", "O medidor de força das quedas (IFR) passou do ponto de exagero."],
-    "ifr-sc": ["Subiu muito em pouco tempo", "O medidor de força das altas (IFR) passou do ponto de exagero."],
-    "ifr-estoc": ["Queda exagerada, dois sinais", "Dois medidores de exagero (IFR e estocástico) apontam queda forte."],
+    "ifr-sv": ["Caiu muito em pouco tempo", "Caiu tão rápido que o medidor de força das quedas passou do ponto de exagero."],
+    "ifr-sc": ["Subiu muito em pouco tempo", "Subiu tão rápido que o medidor de força das altas passou do ponto de exagero."],
+    "ifr-estoc": ["Queda exagerada, dois sinais", "Dois medidores diferentes apontam que a queda foi exagerada."],
     "ifr2": ["Queda curta numa alta longa", "Caiu forte em poucos dias, mas segue acima da média de 200 dias."],
     "longe-baixo": ["Muito abaixo da média", "Está bem mais abaixo da média de 20 dias do que costuma ficar."],
     "longe-cima": ["Muito acima da média", "Está bem mais acima da média de 20 dias do que costuma ficar."],
@@ -75,7 +75,9 @@
   const NOMES = new Map(), DESCS = new Map(), ENTRADA = new Set(), porTicker = new Map();
   let REF = { D: {}, W: {}, velho: null };
   let ITENS = {}, FORA = {}, PORATIVO = {}, OK = [];
-  const cacheArq = new Map(), cacheCasos = new Map(), cacheCandles = new Map();
+  const cacheArq = new Map(), cacheCasos = new Map(), cacheCandles = new Map(), cacheEmp = new Map(), EVT = new Map();
+  /* Nomes "bonitos" de criptos (a API só traz a sigla). Copiado de NOMES_SIGLA em app.js; entram na busca como apelidos. */
+  const APELIDOS = { ZEC: "Zcash", XRP: "XRP (Ripple)", QNT: "Quant", WLD: "Worldcoin", TIA: "Celestia", ENA: "Ethena", CRV: "Curve", STRK: "Starknet", DOOD: "Doodles" };
 
   // ------------------------------------------------------------------ utilidades
   const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
@@ -123,7 +125,7 @@
     if (!sinais.length) throw new Error("radar sem sinais");
     R = radar; R.sinais = sinais;
     NOMES.clear(); DESCS.clear(); ENTRADA.clear(); porTicker.clear();
-    cacheArq.clear(); cacheCasos.clear(); cacheCandles.clear();
+    cacheArq.clear(); cacheCasos.clear(); cacheCandles.clear(); cacheEmp.clear(); EVT.clear();
     for (const g of setups?.grupos ?? []) for (const s of g.itens ?? []) {
       NOMES.set(s.id, s.nome); DESCS.set(s.id, s.desc ?? "");
       if (g.nome !== "Tendência" && s.vies !== "neutro") ENTRADA.add(s.id);
@@ -216,9 +218,11 @@
     if (!q) return [];
     // 0: nome igual ao texto, ou nome que começa com o texto + espaço ("bitcoin" antes de "bitcoin cash"); depois sigla igual
     const pts = (a) => { const r = norm(a.rotulo ?? a.ticker), t = norm(a.ticker), n = norm(a.nome);
+      const ap = norm(APELIDOS[String(a.rotulo ?? a.ticker).toUpperCase()] ?? "");
+      if (ap && (ap === q || ap.startsWith(q + " "))) return 0;
       if (n === q || n.startsWith(q + " ")) return 0;
-      if (r === q || t === q) return 1; if (r.startsWith(q)) return 2; if (n.startsWith(q)) return 3;
-      if (r.includes(q) || t.includes(q) || n.includes(q)) return 4; return -1; };
+      if (r === q || t === q) return 1; if (r.startsWith(q)) return 2; if (n.startsWith(q) || (ap && ap.startsWith(q))) return 3;
+      if (r.includes(q) || t.includes(q) || n.includes(q) || (ap && ap.includes(q))) return 4; return -1; };
     return ativos().map((a) => [pts(a), a]).filter(([p]) => p >= 0)
       .sort((x, y) => x[0] - y[0] || norm(x[1].nome).length - norm(y[1].nome).length || x[1].rotulo.localeCompare(y[1].rotulo))
       .slice(0, 20).map(([, a]) => a);
@@ -290,7 +294,40 @@
       entrada: c[1], saidaData: c[2], saida: c[3], ret: c[4] })).sort((x, y) => (x.sinal < y.sinal ? -1 : x.sinal > y.sinal ? 1 : 0));
   }
 
-  window.V2Dados = { carregar, referencia, itens, fora, ativos, buscar, doAtivo, ativo, candles, casos,
+  // ------------------------------------------------------------------ fase 2: setups do ativo e empresa
+  /** Todos os setups de entrada com casos do ativo no tf: placar, último sinal e se deu sinal hoje (data de referência).
+   *  Ordem: hoje; depois n >= 10 por acerto; depois o resto por n. Sem arquivo de casos: rejeita (como casos()). */
+  async function setupsDoAtivo(ticker, tf = "D") {
+    await casos(ticker, tf, "");                    // carrega (ou rejeita) o arquivo, no mesmo cache de casos()
+    const arq = await cacheCasos.get(ticker);
+    const a = porTicker.get(ticker), ref = a ? REF[tf]?.[a.mercado] : null;
+    if (!EVT.size) for (const e of R.sinais) { let l = EVT.get(e.ticker); if (!l) EVT.set(e.ticker, (l = [])); l.push(e); }
+    const hojeSet = new Set();
+    if (ref) for (const e of EVT.get(ticker) ?? []) if (e.tf === tf && e.data === ref && (tf !== "D" || a.data === e.data)) hojeSet.add(e.setup);
+    const out = [];
+    for (const id of Object.keys(arq?.casos?.[tf] ?? {})) {
+      if (!ENTRADA.has(id)) continue;
+      const lista = await casos(ticker, tf, id);
+      if (!lista.length) continue;
+      const n = lista.length, ganhos = lista.filter((c) => c.ret > 0).length;
+      const u = lista[lista.length - 1], t = simples(id, tf);
+      out.push({ setup: id, titulo: t.titulo, frase: t.frase, n, ganhos, acerto: ganhos / n * 100,
+        medio: lista.reduce((s, c) => s + (c.ret ?? 0), 0) / n, ultimo: { sinal: u.sinal, ret: u.ret }, hoje: hojeSet.has(id) });
+    }
+    const grupo = (x) => (x.hoje ? 0 : x.n >= MIN_CASOS ? 1 : 2);
+    return out.sort((x, y) => grupo(x) - grupo(y) || (grupo(x) === 2 ? y.n - x.n : y.acerto - x.acerto || y.n - x.n));
+  }
+  /** { setor, descricao } ou null (arquivo ausente/ruim ou ticker fora dele; nunca rejeita).
+   *  Lê `${base}v2/empresas/<MERCADO>.json` (base de carregar(), hoje "../" => "../v2/empresas/BR.json"), uma vez por mercado. */
+  async function empresa(ticker) {
+    const m = porTicker.get(ticker)?.mercado;
+    if (!m) return null;
+    if (!cacheEmp.has(m)) cacheEmp.set(m, pegar(`${BASE}v2/empresas/${m}.json`, null));
+    const e = (await cacheEmp.get(m))?.[ticker];
+    return e && (e.setor || e.descricao) ? { setor: e.setor ?? "", descricao: e.descricao ?? "" } : null;
+  }
+
+  window.V2Dados = { carregar, referencia, itens, fora, ativos, buscar, doAtivo, ativo, candles, casos, setupsDoAtivo, empresa,
     /** Texto leigo de um setup (para telas que só têm o id). */
     simples: (id, tf = "D") => simples(id, tf) };
 })();

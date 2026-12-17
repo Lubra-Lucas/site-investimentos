@@ -1,4 +1,4 @@
-/* Carteira Terminal v2 — gráficos. window.V2Graficos: linha, velas, barras, mini.
+/* Carteira Terminal v2 — gráficos. window.V2Graficos: linha, velas, barras, replay, mini.
    JS puro, sem dependências (velas carrega o Lightweight Charts 5.2.1 sob demanda). */
 (function () {
   "use strict";
@@ -14,10 +14,10 @@
   var uid = 0;
 
   /* ---------- utilidades ---------- */
-  function el(tag, attrs, parent) {
+  function el(tag, attrs, parent, atras) {
     var n = document.createElementNS(NS, tag);
     if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(n);
+    if (parent) { if (atras && parent.firstChild) parent.insertBefore(n, parent.firstChild.nextSibling); else parent.appendChild(n); }
     return n;
   }
   function nf(v, d) {
@@ -315,27 +315,37 @@
     }).catch(function () { return indisponivel(host); });
   }
 
-  /* ---------- barras ---------- */
+  /* ---------- barras (clicáveis) ---------- */
+  function fdata(s) { var p = String(s).split("-"); return p[2] + "/" + p[1] + "/" + p[0].slice(2); }
   function barras(host, o) {
     o = o || {};
-    var casos = o.casos || [];
-    var r = resumoCasos(casos), n = r.n;
-    var media = n ? casos.reduce(function (s, c) { return s + c.ret; }, 0) / n : 0;
-    host.setAttribute("role", "img");
+    var todos = o.casos || [];
+    var r = resumoCasos(todos), n = r.n;
+    var media = n ? todos.reduce(function (s, c) { return s + c.ret; }, 0) / n : 0;
+    var sel = typeof o.selecionado === "number" ? o.selecionado : -1;
+    var ultM = null;
+    host.setAttribute("role", "group");
     host.setAttribute("aria-label", n
       ? "Resultado de cada vez que o sinal apareceu: " + r.g + " de " + n + " com lucro, média " + pct(media) + "."
       : "Nenhum sinal anterior.");
+    try { if (getComputedStyle(host).position === "static") host.style.position = "relative"; } catch (e) {}
+    host.style.overflow = "hidden";
 
     function desenhar(m) {
+      ultM = m;
       limpar(host);
       var W = m.w, H = Math.max(m.h, 160);
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", height: "100%", "aria-hidden": "true" });
-      svg.style.display = "block"; svg.style.fontFamily = FONTE;
+      svg.style.display = "block"; svg.style.fontFamily = FONTE; svg.style.position = "absolute"; svg.style.left = "0"; svg.style.top = "0";
       if (!n) {
         var t0 = el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", fill: C.fraco, "font-size": 14 }, svg);
         t0.textContent = "Sem sinais anteriores"; host.appendChild(svg); return;
       }
-      var topo = 52, base = 18, ex = 6;   // base: espaço para o rótulo da barra negativa mais funda
+      var topo = 52, base = 18, ex = 6, cw = W - 2 * ex;
+      // alvo de toque >= 24 px: quantas barras cabem (no máximo 30, as mais recentes)
+      var cabem = Math.max(1, Math.min(30, Math.floor(cw / 24)));
+      var off = Math.max(0, n - cabem), casos = todos.slice(off), k = casos.length;
+
       var t1 = el("text", { x: ex, y: 24, fill: C.texto, "font-size": 22, "font-weight": 700 }, svg);
       t1.textContent = r.g + " de " + n;
       var wTxt = String(r.g + " de " + n).length * 12.5;
@@ -344,33 +354,322 @@
       var t3 = el("text", { x: W - ex, y: 24, "text-anchor": "end", fill: media >= 0 ? C.verde : C.vermelho, "font-size": 14, "font-weight": 600 }, svg);
       t3.textContent = "média " + pct(media);
       var t4 = el("text", { x: ex, y: 42, fill: C.fraco, "font-size": 11.5 }, svg);
-      t4.textContent = "Cada barra é uma vez que o sinal apareceu";
+      t4.textContent = (off > 0 ? "últimas " + k + " de " + n + " · " : "") + "toque numa barra para rever";
 
-      var area = H - topo - base - 0;
-      var mx = 0; casos.forEach(function (c) { mx = Math.max(mx, Math.abs(c.ret)); }); if (!mx) mx = 1;
-      var pos = casos.some(function (c) { return c.ret > 0; }), neg = casos.some(function (c) { return c.ret <= 0; });
+      var area = H - topo - base;
       var maxPos = 0, maxNeg = 0;
       casos.forEach(function (c) { if (c.ret > 0) maxPos = Math.max(maxPos, c.ret); else maxNeg = Math.max(maxNeg, -c.ret); });
       var tot = (maxPos + maxNeg) || 1;
       var zero = topo + 14 + (area - 14) * (maxPos / tot);
       var esc2 = (area - 14) / tot;
-      var cw = W - 2 * ex, passo = cw / n;
-      var bw = Math.max(1.5, Math.min(22, passo * 0.68));
+      var passo = cw / k;
+      var bw = Math.max(3, Math.min(22, passo * 0.62));
       var rotulos = passo >= 26;
       el("line", { x1: ex, x2: W - ex, y1: zero, y2: zero, stroke: C.fraco, "stroke-opacity": ".45", "stroke-width": 1 }, svg);
+      var temSel = sel >= off && sel < n;
       casos.forEach(function (c, i) {
+        var idx = off + i, ativo = idx === sel;
         var h = Math.max(2, Math.abs(c.ret) * esc2), x = ex + passo * i + (passo - bw) / 2;
-        var y = c.ret > 0 ? zero - h : zero;
-        el("rect", { x: x, y: y, width: bw, height: h, rx: Math.min(2.5, bw / 2), fill: c.ret > 0 ? C.verde : C.vermelho }, svg);
+        var y = c.ret > 0 ? zero - h : zero, cor = c.ret > 0 ? C.verde : C.vermelho;
+        if (ativo) {
+          el("rect", { x: ex + passo * i + 1, y: topo, width: passo - 2, height: H - topo - 2, rx: 6, fill: cor, "fill-opacity": ".12", stroke: cor, "stroke-opacity": ".7", "stroke-width": 1.2 }, svg);
+        }
+        el("rect", { x: x, y: y, width: bw, height: h, rx: Math.min(2.5, bw / 2), fill: cor, "fill-opacity": temSel && !ativo ? ".45" : "1" }, svg);
         if (rotulos) {
-          var tx = el("text", { x: x + bw / 2, y: c.ret > 0 ? y - 4 : y + h + 11, "text-anchor": "middle", fill: C.fraco, "font-size": 10 }, svg);
+          var tx = el("text", { x: x + bw / 2, y: c.ret > 0 ? y - 4 : y + h + 11, "text-anchor": "middle", fill: ativo ? C.texto : C.fraco, "font-size": 10, "font-weight": ativo ? 700 : 400 }, svg);
           tx.textContent = (c.ret < 0 ? "−" : "") + nf(Math.abs(c.ret), 1);
         }
       });
       host.appendChild(svg);
+      // camada de botões: um por barra, altura toda da faixa
+      casos.forEach(function (c, i) {
+        var idx = off + i;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-label", fdata(c.entradaData || c.sinal) + ": " + (c.ret > 0 ? "deu certo" : "não deu certo") + ", " + pct(c.ret));
+        b.setAttribute("aria-pressed", idx === sel ? "true" : "false");
+        b.style.cssText = "position:absolute;top:" + (topo - 6) + "px;bottom:0;left:" + (ex + passo * i) + "px;width:" + passo + "px;min-width:24px;" +
+          "background:transparent;border:0;padding:0;margin:0;cursor:pointer;border-radius:6px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;";
+        b.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          sel = idx; desenhar(ultM);
+          var nb = host.querySelectorAll("button")[i]; if (nb) try { nb.focus({ preventScroll: true }); } catch (e) {}
+          if (typeof o.aoEscolher === "function") o.aoEscolher(c, idx);
+        });
+        b.addEventListener("focus", function () { var fv = true; try { fv = b.matches(":focus-visible"); } catch (e) {} if (fv) b.style.outline = "2px solid " + C.azul; if (fv) b.style.outlineOffset = "-2px"; });
+        b.addEventListener("blur", function () { b.style.outline = "none"; });
+        host.appendChild(b);
+      });
     }
     var parar = observar(host, desenhar);
-    return { destruir: function () { parar(); limpar(host); host.removeAttribute("role"); host.removeAttribute("aria-label"); } };
+    return {
+      selecionar: function (i) { sel = typeof i === "number" ? i : -1; if (ultM) desenhar(ultM); },
+      destruir: function () { parar(); limpar(host); host.removeAttribute("role"); host.removeAttribute("aria-label"); }
+    };
+  }
+
+  /* ---------- replay (câmera lenta) ---------- */
+  var dicaVista = false;
+  function lerDica() { try { return localStorage.getItem("v2.dicaArraste") === "1"; } catch (e) { return false; } }
+  function gravarDica() { try { localStorage.setItem("v2.dicaArraste", "1"); } catch (e) {} }
+
+  function replay(host, o) {
+    o = o || {};
+    var candles = o.candles || [], caso = o.caso, venda = o.lado === "venda", sem = o.tf === "W";
+    var lado = venda ? -1 : 1, vel = o.velocidade > 0 ? o.velocidade : 1;
+    var n = candles.length, datas = candles.map(function (c) { return c.d; });
+    if (n < 2 || !caso) { indisponivel(host); return Promise.resolve({ destruir: function () { limpar(host); }, repetir: function () {} }); }
+
+    var i0 = indiceData(datas, caso.entradaData); if (i0 < 0) i0 = n - 1;
+    var j0 = indiceData(datas, caso.saidaData); if (j0 < 0) j0 = n - 1;
+    if (j0 <= i0) j0 = Math.min(n - 1, i0 + 1);
+    var I = i0, J = j0;
+    // caminho de preços: fechamento, com a entrada e a saída exatas do caso
+    var P = candles.map(function (c) { return c.c; });
+    P[I] = caso.entrada; P[J] = caso.saida;
+    var resultado = caso.ret;
+    var dias = J - I;
+    var si = caso.sinal ? indiceData(datas, caso.sinal) : -1;
+    if (si >= 0 && si < I && J - si <= (J - I) + 3) dias = J - si;   // conta a partir do dia do sinal
+    var cnt = Math.max(12, Math.min(n, 30 + (J - I) + 5 + 1));
+    function startPadrao() { return Math.max(0, Math.min(n - cnt, I - 30)); }
+    var start = startPadrao();
+    var outros = (o.casos || []).filter(function (c) { return c && c.entradaData !== caso.entradaData; }).map(function (c) {
+      var a = indiceData(datas, c.entradaData), b = indiceData(datas, c.saidaData);
+      return a < 0 || b < 0 || b <= a ? null : { i: a, j: b, e: c.entrada, s: c.saida, ret: c.ret };
+    }).filter(Boolean);
+
+    var cor = resultado > 0 ? C.verde : C.vermelho;
+    var u = "vr" + (++uid);
+    var reduz = false;
+    try { reduz = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+    host.setAttribute("role", "img");
+    host.setAttribute("aria-label", "Replay: entrada em " + fdata(caso.entradaData) + ", resultado " + pct(resultado) + " " + (sem ? dias + " semanas depois" : dias + " pregões depois") + ".");
+    host.style.overflow = "hidden"; host.style.touchAction = "pan-y"; host.style.userSelect = "none";
+    host.style.webkitUserSelect = "none"; host.style.cursor = "grab";
+    try { if (getComputedStyle(host).position === "static") host.style.position = "relative"; } catch (e) {}
+
+    limpar(host);
+    var svg = el("svg", { width: "100%", height: "100%", "aria-hidden": "true" });
+    svg.style.cssText = "display:block;overflow:hidden;position:absolute;left:0;top:0;font-family:" + FONTE + ";";
+    host.appendChild(svg);
+    var dica = null;
+    if (!dicaVista && !lerDica()) {
+      dica = document.createElement("div");
+      dica.textContent = "← arraste →";
+      dica.style.cssText = "position:absolute;left:50%;top:8px;transform:translateX(-50%);padding:4px 12px;border-radius:12px;background:rgba(12,16,22,.82);" +
+        "color:" + C.fraco + ";font:500 12px " + FONTE + ";pointer-events:none;transition:opacity .6s;opacity:0;";
+      host.appendChild(dica);
+    }
+    var dicaTimer = 0;
+    function esconderDica() {
+      if (!dica) return;
+      dica.style.opacity = "0"; dicaVista = true; gravarDica();
+      var d = dica; dica = null; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 700);
+      clearTimeout(dicaTimer);
+    }
+
+    var W = 0, H = 0, raf = 0, t0 = 0, prog = reduz ? 1 : 0, vivo = true, arrastou = false;
+    var DELAY = 450, DUR = 2500 / vel;
+    function suave(p) { return p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p); }
+
+    function desenhar() {
+      raf = 0;
+      if (!vivo || !W) return;
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      var padE = 8, padD = 8, padT = 66, padB = 24, cw = W - padE - padD, ch = H - padT - padB;
+      var lo = Math.max(0, Math.floor(start) - 1), hi = Math.min(n - 1, Math.ceil(start + cnt - 1) + 1);
+      var min = Infinity, max = -Infinity, k;
+      for (k = lo; k <= hi; k++) { if (P[k] < min) min = P[k]; if (P[k] > max) max = P[k]; }
+      if (max === min) { max += 1; min -= 1; }
+      var fg = (max - min) * 0.12, fx = (max - min) * 0.30;   // folga maior do lado da etiqueta de entrada
+      if (venda) { max += fx; min -= fg; } else { min -= fx; max += fg; }
+      var step = cw / (cnt - 1);
+      function X(i) { return padE + (i - start) * step; }
+      function Y(v) { return padT + (1 - (v - min) / (max - min)) * ch; }
+      function fatia(a, b) {   // trecho do caminho entre os índices a..b (inclusive), recortado à janela visível
+        var pts = [];
+        for (var q = Math.max(a, lo); q <= Math.min(b, hi); q++) pts.push(X(q).toFixed(1) + "," + Y(P[q]).toFixed(1));
+        return pts;
+      }
+      var e = I + (J - I) * suave(prog);                    // posição da ponta
+      var fim = prog >= 1;
+      if (fim && dica) esconderDica();
+
+      // grade + rótulos de preço
+      var defs = el("defs", null, svg);
+      var g = el("linearGradient", { id: u + "g", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      el("stop", { offset: "0%", "stop-color": C.azul, "stop-opacity": ".26" }, g);
+      el("stop", { offset: "100%", "stop-color": C.azul, "stop-opacity": "0" }, g);
+      [0.15, 0.5, 0.85].forEach(function (f) {
+        var v = max - (max - min) * ((f * ch) / ch), y = padT + f * ch;
+        el("line", { x1: padE, x2: W - padD, y1: y, y2: y, stroke: C.grade, "stroke-width": 1, "stroke-dasharray": "2 5" }, svg);
+        var t = el("text", { x: padE + 1, y: y - 3, fill: C.fraco, "font-size": 10.5, "fill-opacity": ".8" }, svg);
+        t.textContent = simbolo(o.moeda) + preco(v);
+      });
+
+      // limite do que já foi "revelado" no caminho
+      var lim = fim ? n - 1 : I;
+      // caminho: antes da entrada (azul), durante a operação (verde/vermelho), depois da saída (azul)
+      var antes = fatia(0, I);
+      if (antes.length > 1) el("path", { d: "M" + antes.join("L"), fill: "none", stroke: C.azul, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      var valE = pctPonta(e);
+      var corPonta = valE > 0 ? C.verde : valE < 0 ? C.vermelho : C.fraco;
+      var durante = [];
+      var kmax = fim ? J : Math.floor(e);
+      for (k = Math.max(I, lo); k <= Math.min(kmax, hi); k++) durante.push(X(k).toFixed(1) + "," + Y(P[k]).toFixed(1));
+      if (!fim && Math.floor(e) < J && Math.floor(e) + 1 <= hi) {
+        var f = e - Math.floor(e), kk = Math.floor(e);
+        durante.push(X(e).toFixed(1) + "," + Y(P[kk] + (P[kk + 1] - P[kk]) * f).toFixed(1));
+      }
+      var corTrecho = fim ? cor : corPonta;
+      var todosPts = antes.concat(durante.slice(1));
+      if (fim) todosPts = todosPts.concat(fatia(J, n - 1).slice(1));
+      if (todosPts.length > 1) {
+        var ult = todosPts[todosPts.length - 1].split(",")[0];
+        el("path", { d: "M" + todosPts.join("L") + "L" + ult + "," + (H - padB) + "L" + todosPts[0].split(",")[0] + "," + (H - padB) + "Z", fill: "url(#" + u + "g)" }, svg, true);
+      }
+      if (durante.length > 1) el("path", { d: "M" + durante.join("L"), fill: "none", stroke: corTrecho, "stroke-width": 2.6, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      if (fim) {
+        var depois = fatia(J, n - 1);
+        if (depois.length > 1) el("path", { d: "M" + depois.join("L"), fill: "none", stroke: C.azul, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round", "stroke-opacity": ".75" }, svg);
+      }
+
+      // outras vezes (discretas)
+      outros.forEach(function (c) {
+        if (c.j < lo - 1 || c.i > hi + 1) return;
+        el("line", { x1: X(c.i), y1: Y(c.e), x2: X(c.j), y2: Y(c.s), stroke: c.ret > 0 ? C.verde : C.vermelho, "stroke-opacity": ".35", "stroke-width": 1.2, "stroke-dasharray": "2 3" }, svg);
+        el("circle", { cx: X(c.i), cy: Y(c.e), r: 3, fill: C.verde, "fill-opacity": ".6", stroke: C.fundo, "stroke-width": 1 }, svg);
+        el("circle", { cx: X(c.j), cy: Y(c.s), r: 3, fill: C.vermelho, "fill-opacity": ".6", stroke: C.fundo, "stroke-width": 1 }, svg);
+      });
+
+      function pill(cx, cy, w, h, brd, fill) {
+        var x = Math.min(Math.max(cx - w / 2, 3), W - w - 3), y = Math.min(Math.max(cy - h / 2, 3), H - padB - h - 2);
+        el("rect", { x: x, y: y, width: w, height: h, rx: h / 2 > 14 ? 14 : h / 2, fill: fill || C.fundo, "fill-opacity": ".95", stroke: brd, "stroke-width": 1.4 }, svg);
+        return { x: x, y: y, w: w, h: h };
+      }
+      // entrada
+      var xe = X(I), ye = Y(caso.entrada);
+      var dm = caso.entradaData.split("-"); var txtE = "entrada " + dm[2] + "/" + dm[1];
+      var wE = txtE.length * 6.4 + 18;
+      var subE = venda ? ye - 24 : ye + 24;   // compra: etiqueta abaixo; venda: acima
+      if (subE > H - padB - 14) subE = ye - 24;
+      if (subE < 16) subE = ye + 24;
+      if (xe > -40 && xe < W + 40) {
+        var bE = pill(xe, subE, wE, 22, C.verde);
+        var tE = el("text", { x: bE.x + wE / 2, y: bE.y + 15, "text-anchor": "middle", fill: C.verde, "font-size": 11.5, "font-weight": 700 }, svg);
+        tE.textContent = txtE;
+        el("circle", { cx: xe, cy: ye, r: 6, fill: C.verde, stroke: C.fundo, "stroke-width": 2 }, svg);
+      }
+      // ponta / saída
+      if (!fim) {
+        var xt = X(e), kk2 = Math.floor(e), ff = e - kk2, yt = Y(P[kk2] + ((P[kk2 + 1] != null ? P[kk2 + 1] : P[kk2]) - P[kk2]) * ff);
+        var txt = pct(Math.abs(valE) < 0.05 ? 0 : valE), wt = txt.length * 8 + 18;
+        var acima = yt - 28 > padT - 14;
+        var bt = pill(xt, acima ? yt - 24 : yt + 24, wt, 24, corPonta);
+        var tt = el("text", { x: bt.x + wt / 2, y: bt.y + 16.5, "text-anchor": "middle", fill: corPonta, "font-size": 13.5, "font-weight": 700 }, svg);
+        tt.textContent = txt;
+        el("circle", { cx: xt, cy: yt, r: 5.5, fill: C.texto, stroke: corPonta, "stroke-width": 2.6 }, svg);
+      } else {
+        var xs = X(J), ys = Y(caso.saida);
+        var ok = resultado > 0;
+        var big = (ok ? "✓ " : "✗ ") + pct(resultado);
+        var quando = dias + (sem ? (dias === 1 ? " semana depois" : " semanas depois") : (dias === 1 ? " pregão depois" : " pregões depois"));
+        var wB = Math.max(big.length * 13.5 + 26, quando.length * 6.6 + 24), hB = 52;
+        var bB = pill(W / 2, 8 + hB / 2, wB, hB, cor, C.fundo);
+        var t1 = el("text", { x: bB.x + wB / 2, y: bB.y + 26, "text-anchor": "middle", fill: cor, "font-size": 22, "font-weight": 800 }, svg);
+        t1.textContent = big;
+        var t2 = el("text", { x: bB.x + wB / 2, y: bB.y + 43, "text-anchor": "middle", fill: C.fraco, "font-size": 11.5 }, svg);
+        t2.textContent = quando;
+        el("circle", { cx: xs, cy: ys, r: 6.5, fill: C.vermelho, stroke: C.fundo, "stroke-width": 2 }, svg);
+      }
+      // datas das pontas visíveis
+      var a = el("text", { x: padE, y: H - 6, fill: C.fraco, "font-size": 10.5 }, svg);
+      a.textContent = fdata(datas[Math.max(0, Math.min(n - 1, Math.round(start)))]);
+      var b2 = el("text", { x: W - padD, y: H - 6, fill: C.fraco, "font-size": 10.5, "text-anchor": "end" }, svg);
+      b2.textContent = fdata(datas[Math.max(0, Math.min(n - 1, Math.round(start + cnt - 1)))]);
+    }
+    function pctPonta(e) {
+      var k = Math.min(J, Math.floor(e)), f = e - k, v = P[k] + ((P[k + 1] != null && k < J ? P[k + 1] : P[k]) - P[k]) * f;
+      if (e >= J) return resultado;
+      return lado * (v / caso.entrada - 1) * 100;
+    }
+    function agenda() { if (!raf && vivo) raf = requestAnimationFrame(desenhar); }
+
+    function quadro(t) {
+      raf = 0;
+      if (!vivo) return;
+      var p = Math.max(0, Math.min(1, (t - t0 - DELAY) / DUR));
+      prog = p;
+      desenhar();
+      if (p < 1) raf = requestAnimationFrame(quadro);
+      else raf = 0;
+    }
+    function tocar() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (reduz) { prog = 1; agenda(); return; }
+      prog = 0; t0 = performance.now(); raf = requestAnimationFrame(quadro);
+    }
+
+    // arrastar / roda
+    var drag = null;
+    function limitar(v) { return Math.max(0, Math.min(n - cnt, v)); }
+    function onDown(ev) {
+      ev.stopPropagation();
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      drag = { id: ev.pointerId, x: ev.clientX, s: start };
+      try { host.setPointerCapture(ev.pointerId); } catch (e) {}
+      host.style.cursor = "grabbing";
+    }
+    function onMove(ev) {
+      ev.stopPropagation();
+      if (!drag || ev.pointerId !== drag.id || !W) return;
+      var dx = ev.clientX - drag.x;
+      if (!arrastou && Math.abs(dx) > 3) { arrastou = true; esconderDica(); }
+      start = limitar(drag.s - dx / ((W - 16) / (cnt - 1)));
+      if (!raf) desenhar();
+    }
+    function onUp(ev) {
+      ev.stopPropagation();
+      if (drag && ev.pointerId === drag.id) { try { host.releasePointerCapture(ev.pointerId); } catch (e) {} }
+      drag = null; host.style.cursor = "grab";
+    }
+    function onWheel(ev) {
+      var d = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
+      if (!d) return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (!arrastou) { arrastou = true; esconderDica(); }
+      start = limitar(start + d / ((W - 16) / (cnt - 1)) * (ev.deltaMode === 1 ? 16 : 1));
+      if (!raf) desenhar();
+    }
+    ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function (nome, q) {
+      host.addEventListener(nome, [onDown, onMove, onUp, onUp][q]);
+    });
+    host.addEventListener("wheel", onWheel, { passive: false });
+
+    var primeiro = true;
+    var parar = observar(host, function (m) {
+      W = m.w; H = Math.max(m.h, 150);
+      if (primeiro) {
+        primeiro = false; tocar();
+        if (dica) { dicaTimer = setTimeout(function () { if (dica) dica.style.opacity = "1"; }, DELAY + 200);
+          setTimeout(esconderDica, DELAY + 5200); }
+      } else agenda();
+    });
+    return Promise.resolve({
+      repetir: function () { start = startPadrao(); tocar(); },
+      destruir: function () {
+        vivo = false; parar(); if (raf) cancelAnimationFrame(raf); clearTimeout(dicaTimer);
+        ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function (nome, q) {
+          host.removeEventListener(nome, [onDown, onMove, onUp, onUp][q]);
+        });
+        host.removeEventListener("wheel", onWheel);
+        limpar(host); host.removeAttribute("role"); host.removeAttribute("aria-label");
+        host.style.touchAction = ""; host.style.cursor = "";
+      }
+    });
   }
 
   /* ---------- mini ---------- */
@@ -406,5 +705,5 @@
     return { destruir: function () { parar(); limpar(host); host.removeAttribute("role"); host.removeAttribute("aria-label"); } };
   }
 
-  window.V2Graficos = { linha: linha, velas: velas, barras: barras, mini: mini };
+  window.V2Graficos = { linha: linha, velas: velas, barras: barras, replay: replay, mini: mini };
 })();
