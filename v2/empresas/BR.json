@@ -1,0 +1,750 @@
+{
+ "PETR4.SA": {
+  "setor": "Petróleo e gás",
+  "descricao": "Maior petroleira do Brasil: extrai, refina e vende petróleo e combustíveis."
+ },
+ "VALE3.SA": {
+  "setor": "Mineração",
+  "descricao": "Uma das maiores mineradoras do mundo: extrai minério de ferro e níquel para a indústria."
+ },
+ "ITUB4.SA": {
+  "setor": "Bancos",
+  "descricao": "Um dos maiores bancos do Brasil: contas, cartões, crédito e investimentos para pessoas e empresas."
+ },
+ "BBDC4.SA": {
+  "setor": "Bancos",
+  "descricao": "Grande banco brasileiro com contas, cartões, financiamentos e seguros para pessoas e empresas."
+ },
+ "B3SA3.SA": {
+  "setor": "Bolsa e mercado financeiro",
+  "descricao": "Dona da bolsa de valores do Brasil, onde se compram e vendem ações. Também registra e liquida operações financeiras."
+ },
+ "AXIA3.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Maior empresa de energia elétrica do Brasil, antiga Eletrobras: gera e transmite energia, principalmente de hidrelétricas."
+ },
+ "BPAC11.SA": {
+  "setor": "Bancos",
+  "descricao": "Banco de investimentos brasileiro: gestão de fortunas, crédito a empresas e corretora de investimentos."
+ },
+ "BBAS3.SA": {
+  "setor": "Bancos",
+  "descricao": "Banco estatal com a maior rede de agências do país; atua em crédito rural, contas e cartões."
+ },
+ "RENT3.SA": {
+  "setor": "Aluguel de carros",
+  "descricao": "Maior locadora de carros do Brasil: aluga veículos para pessoas e empresas e vende carros seminovos."
+ },
+ "SBSP3.SA": {
+  "setor": "Saneamento",
+  "descricao": "Empresa de água e esgoto que atende a cidade de São Paulo e outros municípios do estado."
+ },
+ "PETR3.SA": {
+  "setor": "Petróleo e gás",
+  "descricao": "Maior petroleira do Brasil: extrai, refina e vende petróleo e combustíveis."
+ },
+ "EQTL3.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Distribui energia elétrica em estados como Maranhão, Pará e Rio Grande do Sul e atua em saneamento."
+ },
+ "EMBJ3.SA": {
+  "setor": "Aviação",
+  "descricao": "Fabricante brasileira de aviões comerciais, executivos e militares."
+ },
+ "ITSA4.SA": {
+  "setor": "Holding financeira",
+  "descricao": "Holding que está entre as controladoras do Itaú Unibanco e tem participações em outras empresas."
+ },
+ "PRIO3.SA": {
+  "setor": "Petróleo e gás",
+  "descricao": "Petroleira privada brasileira que extrai petróleo no mar em campos já em produção."
+ },
+ "ABEV3.SA": {
+  "setor": "Bebidas",
+  "descricao": "Dona das cervejas Skol, Brahma e Antarctica, além de refrigerantes e outras bebidas."
+ },
+ "WEGE3.SA": {
+  "setor": "Máquinas e equipamentos",
+  "descricao": "Fabrica motores elétricos, transformadores e equipamentos para energia e indústria; vende para vários países."
+ },
+ "VBBR3.SA": {
+  "setor": "Petróleo e gás",
+  "descricao": "Distribui combustíveis nos postos Petrobras (BR) e vende lubrificantes."
+ },
+ "UGPA3.SA": {
+  "setor": "Petróleo e gás",
+  "descricao": "Grupo dono dos postos Ipiranga, das lojas AmPm e da Ultragaz (gás de cozinha)."
+ },
+ "CPLE3.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Empresa de energia do Paraná: gera, transmite e distribui energia elétrica."
+ },
+ "ENEV3.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Gera energia elétrica principalmente em usinas termelétricas, movidas a gás natural."
+ },
+ "RDOR3.SA": {
+  "setor": "Saúde",
+  "descricao": "Maior rede de hospitais privados do Brasil, com unidades em várias capitais."
+ },
+ "LREN3.SA": {
+  "setor": "Varejo",
+  "descricao": "Rede de lojas de moda, dona da Renner, Camicado e Youcom."
+ },
+ "CSMG3.SA": {
+  "setor": "Saneamento",
+  "descricao": "Empresa de água e esgoto que atende grande parte das cidades de Minas Gerais."
+ },
+ "CYRE3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora e incorporadora que lança prédios residenciais, principalmente em São Paulo e no Sul."
+ },
+ "MOTV3.SA": {
+  "setor": "Concessões de infraestrutura",
+  "descricao": "Opera rodovias, metrôs e aeroportos por concessão, cobrando pedágio e tarifas. Antiga CCR."
+ },
+ "BBDC3.SA": {
+  "setor": "Bancos",
+  "descricao": "Grande banco brasileiro com contas, cartões, financiamentos e seguros para pessoas e empresas."
+ },
+ "SUZB3.SA": {
+  "setor": "Papel e celulose",
+  "descricao": "Maior produtora de celulose de eucalipto do mundo; também faz papel e produtos de higiene."
+ },
+ "RAIL3.SA": {
+  "setor": "Logística",
+  "descricao": "Opera ferrovias no Brasil, transportando principalmente grãos e açúcar até os portos."
+ },
+ "ENGI11.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Grupo que distribui energia elétrica em várias regiões do Brasil."
+ },
+ "MULT3.SA": {
+  "setor": "Shoppings",
+  "descricao": "Dona de shoppings centers no Brasil; ganha com aluguéis das lojas e estacionamentos."
+ },
+ "BBSE3.SA": {
+  "setor": "Seguros",
+  "descricao": "Vende seguros, previdência e capitalização por meio dos canais do Banco do Brasil."
+ },
+ "SMFT3.SA": {
+  "setor": "Academias",
+  "descricao": "Maior rede de academias do Brasil, com as marcas Smart Fit e Bio Ritmo."
+ },
+ "ALOS3.SA": {
+  "setor": "Shoppings",
+  "descricao": "Dona de shoppings e de outros imóveis comerciais, com ganhos de aluguel."
+ },
+ "RADL3.SA": {
+  "setor": "Farmácias",
+  "descricao": "Dona das redes de farmácias Raia e Drogasil."
+ },
+ "GGBR4.SA": {
+  "setor": "Siderurgia",
+  "descricao": "Grande produtora de aço do Brasil, usado em construção, indústria e automóveis."
+ },
+ "ASAI3.SA": {
+  "setor": "Varejo",
+  "descricao": "Rede de atacarejo, que vende em grandes quantidades para consumidores e pequenos comércios."
+ },
+ "TOTS3.SA": {
+  "setor": "Tecnologia",
+  "descricao": "Maior empresa brasileira de softwares de gestão para empresas."
+ },
+ "CMIG4.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Empresa de energia de Minas Gerais: gera, transmite e distribui energia elétrica."
+ },
+ "VIVT3.SA": {
+  "setor": "Telecomunicações",
+  "descricao": "Opera a telefonia e internet da marca Vivo, com celular e banda larga."
+ },
+ "ECOR3.SA": {
+  "setor": "Concessões de infraestrutura",
+  "descricao": "Administra rodovias por concessão e cobra pedágio dos motoristas."
+ },
+ "CSAN3.SA": {
+  "setor": "Energia e logística",
+  "descricao": "Grupo com negócios em combustíveis, açúcar e etanol, gás natural e logística ferroviária."
+ },
+ "CXSE3.SA": {
+  "setor": "Seguros",
+  "descricao": "Vende seguros e previdência por meio dos canais da Caixa Econômica Federal."
+ },
+ "TIMS3.SA": {
+  "setor": "Telecomunicações",
+  "descricao": "Operadora de telefonia celular TIM, com celular e internet."
+ },
+ "CURY3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora que constrói e vende imóveis residenciais, com foco em São Paulo."
+ },
+ "DIRR3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora que constrói e vende apartamentos populares em várias regiões do país."
+ },
+ "COGN3.SA": {
+  "setor": "Educação",
+  "descricao": "Grupo de educação com faculdades e escolas, com ensino presencial e a distância."
+ },
+ "VAMO3.SA": {
+  "setor": "Aluguel de veículos",
+  "descricao": "Aluga e vende caminhões, máquinas e veículos para empresas."
+ },
+ "SANB11.SA": {
+  "setor": "Bancos",
+  "descricao": "Banco Santander no Brasil, com contas, cartões, crédito e investimentos."
+ },
+ "TEND3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora de imóveis populares, vende apartamentos e casas em todo o país."
+ },
+ "ISAE4.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Empresa que transporta energia elétrica em linhas de transmissão pelo Brasil."
+ },
+ "FLRY3.SA": {
+  "setor": "Saúde",
+  "descricao": "Rede de laboratórios de exames e diagnósticos médicos, dona das marcas Fleury e Weinmann."
+ },
+ "CEAB3.SA": {
+  "setor": "Varejo",
+  "descricao": "Rede de lojas de roupas C&A, de moda para a família."
+ },
+ "IGTI11.SA": {
+  "setor": "Shoppings",
+  "descricao": "Dona de shoppings de público de alta renda, com ganhos de aluguel das lojas."
+ },
+ "CSNA3.SA": {
+  "setor": "Siderurgia",
+  "descricao": "Siderúrgica que produz aço e também tem mineração, cimento e logística."
+ },
+ "KLBN11.SA": {
+  "setor": "Papel e celulose",
+  "descricao": "Fabrica papel, papelão e embalagens, além de celulose."
+ },
+ "AZZA3.SA": {
+  "setor": "Varejo",
+  "descricao": "Grupo de moda dono de marcas como Farm e Hering, entre outras."
+ },
+ "HYPE3.SA": {
+  "setor": "Farmacêutica",
+  "descricao": "Indústria farmacêutica que fabrica e vende medicamentos e cosméticos, com marcas como Neosaldina e Engov."
+ },
+ "GGPS3.SA": {
+  "setor": "Serviços",
+  "descricao": "Presta serviços de limpeza, segurança e alimentação a empresas."
+ },
+ "GOAU4.SA": {
+  "setor": "Siderurgia",
+  "descricao": "Holding da família Gerdau, que controla a siderúrgica Gerdau."
+ },
+ "MBRF3.SA": {
+  "setor": "Alimentos",
+  "descricao": "Gigante de alimentos nascida da união de Marfrig e BRF: carnes, aves e processados."
+ },
+ "ITUB3.SA": {
+  "setor": "Bancos",
+  "descricao": "Um dos maiores bancos do Brasil: contas, cartões, crédito e investimentos para pessoas e empresas."
+ },
+ "PSSA3.SA": {
+  "setor": "Seguros",
+  "descricao": "Vende seguros de carro, residência e vida, e outros produtos financeiros."
+ },
+ "VIVA3.SA": {
+  "setor": "Joias e acessórios",
+  "descricao": "Rede de joalherias Vivara, com lojas e vendas pela internet."
+ },
+ "TAEE11.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Transporta energia elétrica por linhas de transmissão em várias regiões do Brasil."
+ },
+ "BEEF3.SA": {
+  "setor": "Alimentos",
+  "descricao": "Produz e vende carne bovina para o Brasil e para o exterior."
+ },
+ "SAUD3.SA": {
+  "setor": "Saúde",
+  "descricao": "Plano de saúde Bradesco, que vende planos de assistência médica a pessoas e empresas."
+ },
+ "EGIE3.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Gera energia elétrica no Brasil, principalmente em hidrelétricas e usinas solares e eólicas."
+ },
+ "CPFE3.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Grupo de energia que gera, distribui e vende eletricidade em vários estados."
+ },
+ "NATU3.SA": {
+  "setor": "Cosméticos",
+  "descricao": "Grupo de cosméticos dono da marca Natura, com venda por consultoras, lojas e internet."
+ },
+ "SAPR11.SA": {
+  "setor": "Saneamento",
+  "descricao": "Empresa de água e esgoto que atende as cidades do Paraná."
+ },
+ "POMO4.SA": {
+  "setor": "Máquinas e veículos",
+  "descricao": "Fabrica carrocerias de ônibus e outros veículos de transporte de passageiros."
+ },
+ "HAPV3.SA": {
+  "setor": "Saúde",
+  "descricao": "Operadora de planos de saúde que também mantém hospitais e clínicas."
+ },
+ "USIM5.SA": {
+  "setor": "Siderurgia",
+  "descricao": "Produz aço plano usado em automóveis, eletrodomésticos e construção."
+ },
+ "BRAP4.SA": {
+  "setor": "Holding de mineração",
+  "descricao": "Holding que tem participação na Vale, grande mineradora brasileira."
+ },
+ "YDUQ3.SA": {
+  "setor": "Educação",
+  "descricao": "Grupo de educação com faculdades e cursos de ensino superior."
+ },
+ "AURE3.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Gera energia elétrica a partir de fontes como hidrelétricas, solar e eólica."
+ },
+ "ORVR3.SA": {
+  "setor": "Meio ambiente",
+  "descricao": "Trata e dá destino ao lixo, com aterros sanitários e reciclagem."
+ },
+ "IRBR3.SA": {
+  "setor": "Seguros",
+  "descricao": "Resseguradora: vende seguros para outras seguradoras, aumentando a proteção contra grandes prejuízos."
+ },
+ "BRAV3.SA": {
+  "setor": "Petróleo e gás",
+  "descricao": "Produz petróleo e gás natural no Brasil, em campos no mar e em terra."
+ },
+ "EZTC3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora e incorporadora que lança prédios residenciais e comerciais, principalmente em São Paulo."
+ },
+ "PGMN3.SA": {
+  "setor": "Farmácias",
+  "descricao": "Rede de farmácias Pague Menos, com lojas em várias regiões do Brasil."
+ },
+ "MDNE3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora que lança prédios residenciais, principalmente no Nordeste."
+ },
+ "ALUP11.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Gera e transmite energia elétrica em vários estados do Brasil."
+ },
+ "JHSF3.SA": {
+  "setor": "Imobiliário",
+  "descricao": "Incorporadora e empresa de imóveis de alto padrão, com shoppings, hotéis e bairros planejados."
+ },
+ "CBAV3.SA": {
+  "setor": "Metalurgia",
+  "descricao": "Produz alumínio e produtos de alumínio usados em embalagens, construção e transporte."
+ },
+ "ALPA4.SA": {
+  "setor": "Calçados",
+  "descricao": "Dona de marcas como Havaianas, fabricante de chinelos e calçados."
+ },
+ "GMAT3.SA": {
+  "setor": "Varejo",
+  "descricao": "Rede de supermercados e atacarejos, forte no Norte e Nordeste do país."
+ },
+ "SLCE3.SA": {
+  "setor": "Agronegócio",
+  "descricao": "Produz soja, algodão e milho em grandes fazendas no Brasil."
+ },
+ "CMIN3.SA": {
+  "setor": "Mineração",
+  "descricao": "Mineradora que extrai e vende minério de ferro, em parceria com a CSN."
+ },
+ "SMTO3.SA": {
+  "setor": "Açúcar e etanol",
+  "descricao": "Produz açúcar e etanol a partir da cana-de-açúcar."
+ },
+ "VULC3.SA": {
+  "setor": "Calçados",
+  "descricao": "Fabrica calçados esportivos, como as marcas Olympikus e Mizuno no Brasil."
+ },
+ "BRSR6.SA": {
+  "setor": "Bancos",
+  "descricao": "Banco do Rio Grande do Sul, com contas, crédito e serviços financeiros."
+ },
+ "BMOB3.SA": {
+  "setor": "Tecnologia",
+  "descricao": "Empresa de tecnologia que vende aplicativos e serviços digitais por meio de operadoras de celular."
+ },
+ "RAPT4.SA": {
+  "setor": "Máquinas e veículos",
+  "descricao": "Grupo que fabrica implementos rodoviários, como carretas e freios, e autopeças."
+ },
+ "PLPL3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Empresa de construção e incorporação focada em imóveis residenciais."
+ },
+ "TTEN3.SA": {
+  "setor": "Agronegócio",
+  "descricao": "Compra e vende grãos, produz farelo e óleo de soja e vende insumos para agricultores."
+ },
+ "INTB3.SA": {
+  "setor": "Tecnologia",
+  "descricao": "Fabrica produtos de segurança, redes e comunicação, como câmeras e roteadores."
+ },
+ "OPCT3.SA": {
+  "setor": "Petróleo e gás",
+  "descricao": "Presta serviços de apoio marítimo a empresas de petróleo e a outros clientes."
+ },
+ "CVCB3.SA": {
+  "setor": "Turismo",
+  "descricao": "Agência de viagens que vende passagens, pacotes e hospedagens."
+ },
+ "RECV3.SA": {
+  "setor": "Petróleo e gás",
+  "descricao": "Produz petróleo e gás em campos terrestres antigos, principalmente na Bahia e no Rio Grande do Norte."
+ },
+ "VTRU3.SA": {
+  "setor": "Educação",
+  "descricao": "Empresa de educação que oferece cursos superiores a distância."
+ },
+ "TGMA3.SA": {
+  "setor": "Logística",
+  "descricao": "Faz transporte de cargas e logística para empresas, principalmente do setor automotivo."
+ },
+ "LWSA3.SA": {
+  "setor": "Tecnologia",
+  "descricao": "Vende serviços de hospedagem de sites, lojas virtuais e outras soluções digitais para empresas."
+ },
+ "LOGG3.SA": {
+  "setor": "Imóveis comerciais",
+  "descricao": "Possui e aluga galpões logísticos e outros imóveis comerciais."
+ },
+ "ABCB4.SA": {
+  "setor": "Bancos",
+  "descricao": "Banco brasileiro que concede crédito principalmente a empresas médias."
+ },
+ "MDIA3.SA": {
+  "setor": "Alimentos",
+  "descricao": "Fabrica massas, biscoitos e outros alimentos das marcas Piraquê, Adria e Vitarella."
+ },
+ "TFCO4.SA": {
+  "setor": "Varejo",
+  "descricao": "Rede de roupas e calçados esportivos e de lazer, com a marca Track&Field."
+ },
+ "TUPY3.SA": {
+  "setor": "Autopeças",
+  "descricao": "Produz peças de ferro fundido para o setor automotivo e outras indústrias."
+ },
+ "PNVL3.SA": {
+  "setor": "Farmácias",
+  "descricao": "Rede de farmácias do Sul do Brasil, com as marcas Panvel e Dimed."
+ },
+ "PRNR3.SA": {
+  "setor": "Serviços industriais",
+  "descricao": "Presta serviços industriais, como andaimes, isolamento e pintura, para empresas de petróleo e outras."
+ },
+ "UNIP6.SA": {
+  "setor": "Química",
+  "descricao": "Produz cloro, soda cáustica e PVC, insumos usados em vários setores da indústria."
+ },
+ "SAPR4.SA": {
+  "setor": "Saneamento",
+  "descricao": "Empresa de água e esgoto que atende as cidades do Paraná."
+ },
+ "LAVV3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora e incorporadora que lança prédios residenciais."
+ },
+ "PINE4.SA": {
+  "setor": "Bancos",
+  "descricao": "Banco brasileiro focado em crédito a empresas."
+ },
+ "KLBN4.SA": {
+  "setor": "Papel e celulose",
+  "descricao": "Fabrica papel, papelão e embalagens, além de celulose."
+ },
+ "SEER3.SA": {
+  "setor": "Educação",
+  "descricao": "Grupo de educação com faculdades e cursos de ensino superior e técnico."
+ },
+ "DESK3.SA": {
+  "setor": "Internet",
+  "descricao": "Provedor de internet banda larga, que leva fibra óptica a casas e empresas."
+ },
+ "ALLD3.SA": {
+  "setor": "Tecnologia",
+  "descricao": "Empresa do setor de tecnologia."
+ },
+ "MILS3.SA": {
+  "setor": "Construção e serviços",
+  "descricao": "Aluga equipamentos como andaimes e plataformas para obras e presta serviços de engenharia."
+ },
+ "LIGT3.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Distribui energia elétrica no Rio de Janeiro e em cidades vizinhas."
+ },
+ "FIQE3.SA": {
+  "setor": "Internet",
+  "descricao": "Provedor de internet banda larga por fibra óptica no Sul do Brasil."
+ },
+ "LEVE3.SA": {
+  "setor": "Autopeças",
+  "descricao": "Fabrica peças para motores de carros e caminhões, como pistões e bronzinas."
+ },
+ "KEPL3.SA": {
+  "setor": "Máquinas e equipamentos",
+  "descricao": "Fabrica silos e armazéns para guardar grãos e outros equipamentos para o campo."
+ },
+ "GRND3.SA": {
+  "setor": "Calçados",
+  "descricao": "Fabrica calçados populares, como as marcas Melissa e Ipanema."
+ },
+ "BMGB4.SA": {
+  "setor": "Bancos",
+  "descricao": "Banco que oferece empréstimo consignado e cartão de crédito."
+ },
+ "BRBI11.SA": {
+  "setor": "Bancos",
+  "descricao": "Banco de investimentos que assessora empresas em fusões, aquisições e captação de dinheiro."
+ },
+ "MYPK3.SA": {
+  "setor": "Autopeças",
+  "descricao": "Fabrica rodas de aço e de alumínio para carros, caminhões e máquinas agrícolas."
+ },
+ "POMO3.SA": {
+  "setor": "Máquinas e veículos",
+  "descricao": "Fabrica carrocerias de ônibus e outros veículos de transporte de passageiros."
+ },
+ "CAML3.SA": {
+  "setor": "Alimentos",
+  "descricao": "Produz e vende arroz, feijão, açúcar e outros alimentos básicos."
+ },
+ "PCAR3.SA": {
+  "setor": "Varejo",
+  "descricao": "Grupo Pão de Açúcar (GPA): rede de supermercados com as marcas Pão de Açúcar e Extra."
+ },
+ "QUAL3.SA": {
+  "setor": "Saúde",
+  "descricao": "Administra e vende planos de saúde coletivos, oferecidos por meio de empresas e associações profissionais."
+ },
+ "EVEN3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora e incorporadora que lança prédios residenciais."
+ },
+ "FRAS3.SA": {
+  "setor": "Autopeças",
+  "descricao": "Fabrica pastilhas de freio e outros componentes para freios de veículos."
+ },
+ "ARML3.SA": {
+  "setor": "Aluguel de máquinas",
+  "descricao": "Aluga e vende máquinas e equipamentos para construção civil e outros usos."
+ },
+ "CASH3.SA": {
+  "setor": "Tecnologia",
+  "descricao": "Empresa de cashback e serviços financeiros digitais, com dinheiro de volta nas compras."
+ },
+ "FESA4.SA": {
+  "setor": "Metalurgia",
+  "descricao": "Produz ferroligas, usadas na fabricação de aço e outras indústrias."
+ },
+ "HBSA3.SA": {
+  "setor": "Logística",
+  "descricao": "Opera transporte de cargas por rios e hidrovias, principalmente grãos e minérios."
+ },
+ "WIZC3.SA": {
+  "setor": "Seguros",
+  "descricao": "Corretora de seguros que vende seguros e planos para pessoas e empresas."
+ },
+ "RANI3.SA": {
+  "setor": "Papel e celulose",
+  "descricao": "Fabrica papel e embalagens de papelão, além de produzir celulose."
+ },
+ "SOJA3.SA": {
+  "setor": "Agronegócio",
+  "descricao": "Produz e vende sementes para o setor agrícola."
+ },
+ "MLAS3.SA": {
+  "setor": "Tecnologia",
+  "descricao": "Fabrica e vende eletrônicos e produtos de tecnologia para casa e escritório."
+ },
+ "POSI3.SA": {
+  "setor": "Tecnologia",
+  "descricao": "Fabrica computadores, notebooks e produtos eletrônicos de consumo."
+ },
+ "AGRO3.SA": {
+  "setor": "Agronegócio",
+  "descricao": "Compra, desenvolve e vende terras agrícolas, produzindo grãos e outras culturas."
+ },
+ "VLID3.SA": {
+  "setor": "Tecnologia",
+  "descricao": "Empresa de soluções de segurança e identificação, como cartões e documentos."
+ },
+ "USIM3.SA": {
+  "setor": "Siderurgia",
+  "descricao": "Produz aço plano usado em automóveis, eletrodomésticos e construção."
+ },
+ "AZEV4.SA": {
+  "setor": "Construção civil",
+  "descricao": "Empresa do setor de engenharia e construção."
+ },
+ "HBOR3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora e incorporadora que lança prédios residenciais."
+ },
+ "SANB4.SA": {
+  "setor": "Bancos",
+  "descricao": "Banco Santander no Brasil, com contas, cartões, crédito e investimentos."
+ },
+ "BLAU3.SA": {
+  "setor": "Farmacêutica",
+  "descricao": "Indústria farmacêutica que fabrica e vende medicamentos."
+ },
+ "SHUL4.SA": {
+  "setor": "Máquinas e equipamentos",
+  "descricao": "Fabrica compressores e outros equipamentos para uso doméstico e industrial."
+ },
+ "MTRE3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora e incorporadora que lança prédios residenciais."
+ },
+ "TAEE4.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Transporta energia elétrica por linhas de transmissão em várias regiões do Brasil."
+ },
+ "ROMI3.SA": {
+  "setor": "Máquinas e equipamentos",
+  "descricao": "Fabrica máquinas industriais, como tornos, e autopeças de ferro fundido."
+ },
+ "GFSA3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora e incorporadora que lança prédios residenciais."
+ },
+ "JALL3.SA": {
+  "setor": "Açúcar e etanol",
+  "descricao": "Produz açúcar e etanol a partir da cana-de-açúcar."
+ },
+ "ITSA3.SA": {
+  "setor": "Holding financeira",
+  "descricao": "Holding que está entre as controladoras do Itaú Unibanco e tem participações em outras empresas."
+ },
+ "KLBN3.SA": {
+  "setor": "Papel e celulose",
+  "descricao": "Fabrica papel, papelão e embalagens, além de celulose."
+ },
+ "SAPR3.SA": {
+  "setor": "Saneamento",
+  "descricao": "Empresa de água e esgoto que atende as cidades do Paraná."
+ },
+ "TRIS3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora e incorporadora que lança prédios residenciais."
+ },
+ "CSED3.SA": {
+  "setor": "Educação",
+  "descricao": "Grupo de educação com faculdades e cursos de ensino superior."
+ },
+ "CMIG3.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Empresa de energia de Minas Gerais: gera, transmite e distribui energia elétrica."
+ },
+ "AMOB3.SA": {
+  "setor": "Varejo",
+  "descricao": "Empresa de venda de veículos, com concessionárias."
+ },
+ "SYNE3.SA": {
+  "setor": "Imobiliário",
+  "descricao": "Empresa do setor imobiliário."
+ },
+ "SANB3.SA": {
+  "setor": "Bancos",
+  "descricao": "Banco Santander no Brasil, com contas, cartões, crédito e investimentos."
+ },
+ "BMEB4.SA": {
+  "setor": "Bancos",
+  "descricao": "Banco que oferece crédito e serviços financeiros a empresas e pessoas."
+ },
+ "HBRE3.SA": {
+  "setor": "Imobiliário",
+  "descricao": "Empresa do setor imobiliário."
+ },
+ "MELK3.SA": {
+  "setor": "Construção civil",
+  "descricao": "Construtora e incorporadora que lança prédios residenciais."
+ },
+ "MATD3.SA": {
+  "setor": "Saúde",
+  "descricao": "Rede de hospitais particulares, com unidades em várias cidades brasileiras."
+ },
+ "ESPA3.SA": {
+  "setor": "Estética",
+  "descricao": "Rede de clínicas de depilação a laser e outros tratamentos estéticos."
+ },
+ "EUCA4.SA": {
+  "setor": "Madeira e painéis",
+  "descricao": "Fabrica painéis de madeira, pisos e outros produtos para móveis e construção."
+ },
+ "PFRM3.SA": {
+  "setor": "Farmacêutica",
+  "descricao": "Distribui medicamentos e produtos de saúde para farmácias e hospitais."
+ },
+ "BRAP3.SA": {
+  "setor": "Holding de mineração",
+  "descricao": "Holding que tem participação na Vale, grande mineradora brasileira."
+ },
+ "PTBL3.SA": {
+  "setor": "Cerâmica",
+  "descricao": "Fabrica pisos e revestimentos cerâmicos para a construção civil."
+ },
+ "VVEO3.SA": {
+  "setor": "Saúde",
+  "descricao": "Empresa do setor de saúde."
+ },
+ "CLSC4.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Distribui energia elétrica em Santa Catarina."
+ },
+ "TAEE3.SA": {
+  "setor": "Energia elétrica",
+  "descricao": "Transporta energia elétrica por linhas de transmissão em várias regiões do Brasil."
+ },
+ "CSUD3.SA": {
+  "setor": "Tecnologia",
+  "descricao": "Empresa de tecnologia que presta serviços digitais a empresas."
+ },
+ "BRST3.SA": {
+  "setor": "Internet",
+  "descricao": "Provedor de internet banda larga por fibra óptica, no Nordeste do Brasil."
+ },
+ "RCSL4.SA": {
+  "setor": "Indústria",
+  "descricao": "Empresa industrial do setor de máquinas e implementos."
+ },
+ "ENJU3.SA": {
+  "setor": "Varejo",
+  "descricao": "Plataforma de vendas pela internet de roupas e objetos usados, como brechó online."
+ },
+ "BRKM5.SA": {
+  "setor": "Química",
+  "descricao": "Maior produtora de plásticos petroquímicos das Américas; faz o polietileno e o PVC usados em embalagens e produtos."
+ },
+ "BHIA3.SA": {
+  "setor": "Varejo",
+  "descricao": "Rede de lojas de eletrodomésticos e móveis, com as marcas Casas Bahia e Ponto."
+ },
+ "ONCO3.SA": {
+  "setor": "Saúde",
+  "descricao": "Rede de clínicas e centros de tratamento de câncer."
+ },
+ "AMER3.SA": {
+  "setor": "Varejo",
+  "descricao": "Rede varejista dona de marcas como Lojas Americanas e Submarino."
+ },
+ "AUAU3.SA": {
+  "setor": "Varejo",
+  "descricao": "Empresa de produtos e serviços para animais de estimação, com lojas Petz e Cobasi."
+ },
+ "PASS3.SA": {
+  "setor": "Energia e gás",
+  "descricao": "Distribui gás natural e vende energia elétrica; controla a Comgás."
+ }
+}
