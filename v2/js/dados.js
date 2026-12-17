@@ -125,7 +125,7 @@
     if (!sinais.length) throw new Error("radar sem sinais");
     R = radar; R.sinais = sinais;
     NOMES.clear(); DESCS.clear(); ENTRADA.clear(); porTicker.clear();
-    cacheArq.clear(); cacheCasos.clear(); cacheCandles.clear(); cacheEmp.clear(); EVT.clear();
+    cacheArq.clear(); cacheCasos.clear(); cacheCandles.clear(); cacheEmp.clear(); EVT.clear(); cacheDia.clear();
     for (const g of setups?.grupos ?? []) for (const s of g.itens ?? []) {
       NOMES.set(s.id, s.nome); DESCS.set(s.id, s.desc ?? "");
       if (g.nome !== "Tendência" && s.vies !== "neutro") ENTRADA.add(s.id);
@@ -327,7 +327,56 @@
     return e && (e.setor || e.descricao) ? { setor: e.setor ?? "", descricao: e.descricao ?? "" } : null;
   }
 
-  window.V2Dados = { carregar, referencia, itens, fora, ativos, buscar, doAtivo, ativo, candles, casos, setupsDoAtivo, empresa,
+  // ------------------------------------------------------------------ fase 3: dia qualquer, acompanhar, reais
+  const PRAZO = { D: 10, W: 8 };
+  const sgn = (lado) => (lado === "venda" ? -1 : 1);
+  const r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100;
+  const cacheDia = new Map();
+  /** "Entrar num dia qualquer" no mesmo ativo e tf, com a regra do backtest (scripts/backtest.py, `bases`): todo candle fechado t
+   *  com t+PRAZO existente, ret = s * (fechamento[t+PRAZO] / abertura[t+1] - 1) * 100, sem filtro de sobreposição.
+   *  { n, ganhos, acerto (%, 1 casa), medio (%, 2 casas) }; sem candles: { n: 0, ganhos: 0, acerto: null, medio: null }. */
+  function diaQualquer(ticker, tf = "D", lado = "compra") {
+    const chave = `${ticker}|${tf}|${lado}`;
+    if (!cacheDia.has(chave)) {
+      cacheDia.set(chave, candles(ticker, tf).then((cs) => {
+        const P = PRAZO[tf] ?? PRAZO.D, s = sgn(lado);
+        let n = 0, ganhos = 0, soma = 0;
+        for (let t = 0; t + P < cs.length; t++) {
+          const r = s * (cs[t + P].c / cs[t + 1].o - 1) * 100;
+          if (!Number.isFinite(r)) continue;
+          n++; soma += r; if (r > 0) ganhos++;
+        }
+        return n ? { n, ganhos, acerto: r1(ganhos / n * 100), medio: r2(soma / n) } : { n: 0, ganhos: 0, acerto: null, medio: null };
+      }).catch((e) => { cacheDia.delete(chave); throw e; }));
+    }
+    return cacheDia.get(chave);
+  }
+
+  /** Andamento de um sinal: ver docs/v2.md (Fase 3). Só candles fechados. */
+  async function acompanhar({ ticker, tf = "D", lado = "compra", data }) {
+    const P = PRAZO[tf] ?? PRAZO.D;
+    const vazio = (estado, passados = 0) => ({ estado, prazo: P, passados, entradaData: null, entrada: null,
+      ultimoData: null, ultimo: null, ret: null, saidaData: null, saida: null });
+    let cs;
+    try { cs = await candles(ticker, tf); } catch { return vazio("indisponivel"); }
+    const i = cs.findIndex((c) => c.d === data);
+    if (!cs.length || i < 0) return vazio("indisponivel");
+    const passados = Math.min(P, cs.length - 1 - i);
+    if (passados <= 0) return vazio("aguardando");
+    const e = cs[i + 1], u = cs[i + passados], terminou = passados >= P;
+    const ret = r2(sgn(lado) * (u.c / e.o - 1) * 100);
+    return { estado: terminou ? "terminou" : "andamento", prazo: P, passados, entradaData: e.d, entrada: e.o,
+      ultimoData: u.d, ultimo: u.c, ret, saidaData: terminou ? u.d : null, saida: terminou ? u.c : null };
+  }
+
+  /** "Se tivesse colocado `valor` reais em cada vez": valor * (1 + ret/100), sem custos. { media, pior, melhor, n } (2 casas). */
+  function reais(lista, valor = 1000) {
+    const v = (lista ?? []).map((c) => (typeof c === "number" ? c : c?.ret)).filter((r) => Number.isFinite(r)).map((r) => valor * (1 + r / 100));
+    if (!v.length) return { media: null, pior: null, melhor: null, n: 0 };
+    return { media: r2(v.reduce((a, b) => a + b, 0) / v.length), pior: r2(Math.min(...v)), melhor: r2(Math.max(...v)), n: v.length };
+  }
+
+  window.V2Dados = { carregar, referencia, itens, fora, ativos, buscar, doAtivo, ativo, candles, casos, setupsDoAtivo, empresa, diaQualquer, acompanhar, reais,
     /** Texto leigo de um setup (para telas que só têm o id). */
     simples: (id, tf = "D") => simples(id, tf) };
 })();
