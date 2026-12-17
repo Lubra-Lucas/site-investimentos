@@ -214,11 +214,14 @@
   function buscar(texto) {
     const q = norm(texto);
     if (!q) return [];
+    // 0: nome igual ao texto, ou nome que começa com o texto + espaço ("bitcoin" antes de "bitcoin cash"); depois sigla igual
     const pts = (a) => { const r = norm(a.rotulo ?? a.ticker), t = norm(a.ticker), n = norm(a.nome);
-      if (r === q || t === q) return 0; if (r.startsWith(q)) return 1; if (n.startsWith(q)) return 2;
-      if (r.includes(q) || t.includes(q) || n.includes(q)) return 3; return -1; };
+      if (n === q || n.startsWith(q + " ")) return 0;
+      if (r === q || t === q) return 1; if (r.startsWith(q)) return 2; if (n.startsWith(q)) return 3;
+      if (r.includes(q) || t.includes(q) || n.includes(q)) return 4; return -1; };
     return ativos().map((a) => [pts(a), a]).filter(([p]) => p >= 0)
-      .sort((x, y) => x[0] - y[0] || x[1].rotulo.localeCompare(y[1].rotulo)).slice(0, 20).map(([, a]) => a);
+      .sort((x, y) => x[0] - y[0] || norm(x[1].nome).length - norm(y[1].nome).length || x[1].rotulo.localeCompare(y[1].rotulo))
+      .slice(0, 20).map(([, a]) => a);
   }
   const doAtivo = (ticker, tf) => (PORATIVO[`${tf}|${ticker}`] ?? []).slice().sort((x, y) => (x.lado === y.lado ? 0 : x.lado === "compra" ? -1 : 1));
   const ativo = (ticker) => porTicker.get(ticker) ?? null;
@@ -261,7 +264,13 @@
     return cacheCandles.get(chave);
   }
   async function casos(ticker, tf, setup) {
-    if (!cacheCasos.has(ticker)) cacheCasos.set(ticker, pegar(`${BASE}data/casos/${encodeURIComponent(ticker)}.json`, null));
+    if (!cacheCasos.has(ticker)) {
+      // falha (404, rede, JSON ruim) REJEITA, para a tela mostrar erro em vez de "sem casos"; não guarda a falha no cache
+      const p = fetch(`${BASE}data/casos/${encodeURIComponent(ticker)}.json`, { cache: "no-cache" })
+        .then((r) => { if (!r.ok) throw new Error("casos " + ticker + ": HTTP " + r.status); return r.json(); });
+      p.catch(() => { if (cacheCasos.get(ticker) === p) cacheCasos.delete(ticker); });
+      cacheCasos.set(ticker, p);
+    }
     const [arq, cs] = await Promise.all([cacheCasos.get(ticker), candles(ticker, tf)]);
     const lista = arq?.casos?.[tf]?.[setup];
     if (!Array.isArray(lista)) return [];

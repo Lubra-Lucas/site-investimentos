@@ -30,7 +30,7 @@
         <button data-tf="D" aria-pressed="true">Hoje</button>
         <button data-tf="W" aria-pressed="false">Esta semana</button>
       </div>
-      <button class="icone" id="btn-filtros" aria-label="Filtros" aria-haspopup="dialog">
+      <button class="icone" id="btn-filtros" aria-label="Filtros" aria-haspopup="dialog" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
         <i class="ponto" id="filtro-ponto" hidden></i>
       </button>
@@ -40,7 +40,7 @@
       <section class="vista" id="v-descobrir" aria-label="Descobrir">
         <div class="velho" id="velho" role="status" hidden></div>
         <div class="contador" id="contador" aria-hidden="true"></div>
-        <div class="palco" id="palco"><div class="carregando">Buscando os sinais de hoje…</div></div>
+        <div class="palco" id="palco" tabindex="-1"><div class="carregando">Buscando os sinais de hoje…</div></div>
         <div class="acoes" id="acoes" hidden>
           <button class="b-voltar" id="btn-voltar" aria-label="Voltar a carta anterior" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12" transform="translate(0 -3)" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -52,6 +52,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.3 3.5 5 6.9 5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.400 0 5.500 3.300 4.200 6.800C19.500 16.400 12 21 12 21z" fill="currentColor"/></svg>
           </button>
         </div>
+        <p class="dica-teclado" id="dica-teclado" hidden>← → decidir · ↑ ↓ fotos</p>
       </section>
 
       <section class="vista" id="v-minhas" aria-label="Minhas ações" hidden>
@@ -60,7 +61,7 @@
           <label class="busca">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             <span class="sr-only">Buscar empresa</span>
-            <input type="search" id="busca" placeholder="Buscar empresa (ex.: Petrobras)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+            <input type="search" id="busca" placeholder="Buscar empresa (ex.: Petrobras)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" disabled>
           </label>
           <ul class="lista" id="lista-minhas"></ul>
         </div>

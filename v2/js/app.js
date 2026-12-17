@@ -57,10 +57,20 @@
     t.textContent = msg; t.hidden = false;
     _aviso = setTimeout(() => { t.hidden = true; }, 3800);
   }
+  function tirarAviso() { clearTimeout(_aviso); const t = document.querySelector(".toast"); if (t) t.hidden = true; }
   const rot = (o) => o.rotulo ?? o.ticker;
   /** Frases em palavras: quanto tempo depois e o que "deu certo" significa. */
   const prazoTxt = (i) => (i.tf === "W" ? "8 semanas" : i.mercado === "CRIPTO" ? "10 dias" : "10 pregões");
-  const quando = (tf) => (tf === "W" ? "nesta semana" : "hoje");
+  /** Data de hoje (AAAA-MM-DD) no fuso de São Paulo. */
+  const hojeSP = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const dataLocal = (iso) => { try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso)); } catch { return ""; } };
+  /** Quando o sinal apareceu: "hoje", "de 15/12" ou "da semana de 07/12". Só diz "hoje" se a data é mesmo hoje. */
+  const quando = (i) => (i.tf === "W" ? `da semana de ${dataCurta(i.data)}` : i.data === hojeSP() ? "hoje" : `de ${dataCurta(i.data)}`);
+  /** Versão curta para a etiqueta do gráfico: "hoje", "15/12" ou "sem. 07/12". */
+  const quandoCurto = (i) => (i.tf === "W" ? `sem. ${dataCurta(i.data)}` : i.data === hojeSP() ? "hoje" : dataCurta(i.data));
+  /** Quando não há sinal nenhum: o texto fala do período, não de uma data. */
+  const semSinalQuando = (tf) => (tf === "W" ? "nesta semana" : "no último pregão");
+  const certoEm = (i) => (i.tf === "W" ? " em 8 semanas" : "");
 
   // ------------------------------------------------------------- estado
 
@@ -76,6 +86,8 @@
 
   let LOGOS = {};
   let baralho = [], historicoAcoes = [], verTodos = false, restantes = 0, animando = false, aba = "descobrir";
+  let pendente = [];   // ação (voltar / mudar prazo ou filtro) clicada durante a animação de saída
+  let estadoDados = "carregando";   // "carregando" | "ok" | "erro"
   let sequencia = 0;   // invalida desenhos antigos quando a tela é refeita
   const chaveDecisao = (i) => `${i.tf}|${i.data}|${i.lado}|${i.ticker}`;
   const chaveMatch = (i) => `${i.tf}|${i.data}|${i.lado}|${i.ticker}`;
@@ -101,8 +113,8 @@
   function dadosCarta(i) {
     const k = `${i.ticker}|${i.tf}|${i.setup}`;
     if (!cacheDados.has(k)) {
-      const p = Promise.all([V2Dados.candles(i.ticker, i.tf), V2Dados.casos(i.ticker, i.tf, i.setup)])
-        .then(([candles, casos]) => ({ candles, casos }));
+      const p = Promise.all([V2Dados.candles(i.ticker, i.tf), V2Dados.casos(i.ticker, i.tf, i.setup).catch(() => null)])
+        .then(([candles, casos]) => { if (!casos) cacheDados.delete(k); return { candles, casos: casos ?? [], casosErro: !casos }; });
       p.catch(() => cacheDados.delete(k));
       cacheDados.set(k, p);
     }
@@ -110,6 +122,9 @@
   }
 
   // ------------------------------------------------------------- carta
+
+  const moedaDe = (i) => i.moeda ?? V2Dados.ativo?.(i.ticker)?.moeda;
+  const acertoPct = (i) => (i.n ? Math.round((i.ganhos / i.n) * 100) : 0);
 
   /** Destrutores dos gráficos de cada carta viva, para não vazar nada ao refazer a tela. */
   const cartasVivas = new Set();
@@ -139,10 +154,12 @@
 
     const seta = svg(compra ? "M3 17 9 9l4 5 8-9" : "M3 7l6 8 4-5 8 9", { fill: "none", stroke: "currentColor", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" });
     const foto1 = el("div", { class: "foto", "data-foto": "0" },
-      el("span", { class: `chip ${i.lado}` }, seta, `Sinal de ${compra ? "compra" : "venda"} ${quando(i.tf)}`),
+      el("span", { class: `chip ${i.lado}` }, seta, `Sinal de ${compra ? "compra" : "venda"} ${quando(i)}`),
       el("div", { class: "destaque" },
-        el("div", { class: "grande" }, `${i.ganhos}`, el("small", {}, ` de ${i.n}`)),
-        el("div", { class: "legenda" }, `vezes deu certo${compra ? "" : " (o preço caiu)"}`),
+        el("div", { class: `grande${acertoPct(i) >= 60 ? " bom" : ""}` }, `${i.ganhos}`, el("small", {}, ` de ${i.n}`),
+          el("span", { class: "pc", "aria-label": `${acertoPct(i)} por cento` }, `${acertoPct(i)}%`)),
+        el("div", { class: "legenda" }, `vezes deu certo${certoEm(i)}`),
+        compra ? null : el("div", { class: "dica-venda" }, "Venda: ganha se o preço cair"),
         el("div", { class: "media" }, "Média ", el("b", { class: i.medio >= 0 ? "alta" : "baixa" }, pct(i.medio)), " por vez, sem custos")),
       el("div", { class: "grafico" }));
     const foto2 = el("div", { class: "foto", "data-foto": "1", hidden: true },
@@ -176,16 +193,18 @@
     caixa.classList.remove("carregando-g");
     if (c._morta) return;
     if (!d || !d.candles?.length) return falha(caixa);
+    if (d.casosErro && k === 2) return falha(caixa, "Histórico detalhado indisponível agora");
     try {
       let g;
-      if (k === 0) g = V2Graficos.linha(caixa, { candles: d.candles, casos: d.casos, lado: i.lado, tf: i.tf, sinalHoje: i.data });
-      else if (k === 1) g = await V2Graficos.velas(caixa, { candles: d.candles, casos: d.casos, lado: i.lado, tf: i.tf });
+      if (k === 0) g = V2Graficos.linha(caixa, { candles: d.candles, casos: d.casos, lado: i.lado, tf: i.tf, sinalHoje: i.data, rotulo: quandoCurto(i), moeda: moedaDe(i) });
+      else if (k === 1) g = await V2Graficos.velas(caixa, { candles: d.candles, casos: d.casos, lado: i.lado, tf: i.tf, moeda: moedaDe(i) });
       else g = V2Graficos.barras(caixa, { casos: d.casos, lado: i.lado, tf: i.tf });
+      if (d.casosErro && !c._morta) caixa.insertAdjacentElement("afterend", el("p", { class: "nota-grafico" }, "Histórico detalhado indisponível agora"));
       if (c._morta) { g?.destruir?.(); return; }
       if (g) c._graficos.push(g);
     } catch { falha(caixa); }
   }
-  function falha(caixa) { caixa.classList.add("vazio"); caixa.replaceChildren("Gráfico indisponível agora"); }
+  function falha(caixa, msg = "Gráfico indisponível agora") { caixa.classList.add("vazio"); caixa.replaceChildren(msg); }
 
   function mostrarFoto(c, k) {
     k = Math.max(0, Math.min(2, k));
@@ -199,17 +218,17 @@
   const trocarFoto = (c, d) => c && mostrarFoto(c, c._foto + d);
 
   /** Carta sem sinal (aberta a partir de "Minhas ações"): só o preço, em velas. */
-  function cartaSemSinal(a) {
+  function cartaSemSinal(a, tf) {
     const c = el("article", { class: "carta folha", "aria-label": `${rot(a)}, ${a.nome}` });
     c._graficos = []; c._grupo = "folha"; c._feitas = [false, false, false]; c._foto = 0;
-    c._item = { ticker: a.ticker, tf: P.tf, lado: "compra", data: "" };
+    c._item = { ticker: a.ticker, tf, lado: "compra", data: "" };
     c.append(el("div", { class: "cab" }, logo(a.ticker, rot(a), 48),
         el("div", { class: "quem" }, el("h2", {}, rot(a)), el("div", { class: "nome" }, a.nome))),
-      el("p", { class: "sem-sinal" }, `Sem sinal ${quando(P.tf)}. Quando aparecer, ele fica marcado na sua lista.`),
+      el("p", { class: "sem-sinal" }, `Sem sinal ${semSinalQuando(tf)}. Quando aparecer, ele fica marcado na sua lista.`),
       el("div", { class: "fotos" }, el("div", { class: "foto" }, el("div", { class: "grafico" }))),
       el("p", { class: "aviso-carta" }, "Histórico não é garantia. Não é recomendação."));
     cartasVivas.add(c);
-    c._dados = V2Dados.candles(a.ticker, P.tf).then((candles) => ({ candles, casos: [] }));
+    c._dados = V2Dados.candles(a.ticker, tf).then((candles) => ({ candles, casos: [] }));
     requestAnimationFrame(async () => {
       const caixa = c.querySelector(".grafico");
       caixa.classList.add("carregando-g");
@@ -218,7 +237,7 @@
       if (c._morta) return;
       if (!d?.candles?.length) return falha(caixa);
       try {
-        const g = await V2Graficos.velas(caixa, { candles: d.candles, casos: [], lado: "compra", tf: P.tf });
+        const g = await V2Graficos.velas(caixa, { candles: d.candles, casos: [], lado: "compra", tf, moeda: a.moeda });
         if (c._morta) g?.destruir?.(); else if (g) c._graficos.push(g);
       } catch { falha(caixa); }
     });
@@ -235,12 +254,17 @@
   function desenhar() {
     const meu = ++sequencia;
     limparCartas("baralho");
+    if (estadoDados !== "ok") {
+      $("acoes").hidden = true; $("dica-teclado").hidden = true; $("contador").textContent = "";
+      $("palco").replaceChildren(estadoDados === "erro" ? blocoErro() : el("div", { class: "carregando" }, "Buscando os sinais…"));
+      return;
+    }
     const { todas, lista } = listaAtual();
     restantes = todas.length - lista.length;
     baralho = lista.filter((i) => !E.decisoes[chaveDecisao(i)]);
     const palco = $("palco");
     palco.replaceChildren();
-    $("acoes").hidden = !baralho.length;
+    $("acoes").hidden = !baralho.length; $("dica-teclado").hidden = !baralho.length;
     $("btn-voltar").disabled = !historicoAcoes.length;
     const velho = V2Dados.referencia?.()?.velho;
     $("velho").hidden = !velho; $("velho").textContent = velho ?? "";
@@ -266,7 +290,7 @@
     const vazio = !total;
     return el("div", { class: "fim" },
       el("div", { class: "icone-fim" }, vazio ? "☕" : "✓"),
-      el("h2", {}, vazio ? `Sem ${P.lado === "compra" ? "sinais de compra" : "sinais de venda"} ${quando(P.tf)}` : "Você viu todas"),
+      el("h2", {}, vazio ? `Sem ${P.lado === "compra" ? "sinais de compra" : "sinais de venda"} ${semSinalQuando(P.tf)}` : "Você viu todas"),
       el("p", {}, vazio ? "Nem todo dia tem sinal com bom histórico. Esperar também é uma escolha."
         : restantes ? `Estas eram as ${total} melhores.` : `Eram ${total} cartas.`),
       fora ? el("p", {}, `Mais ${fora} deram sinal, mas com pouco histórico.`) : null,
@@ -292,7 +316,7 @@
       E.matches.unshift({ ticker: i.ticker, tf: i.tf, lado: i.lado, data: i.data, setup: i.setup, ganhos: i.ganhos, n: i.n,
         medio: i.medio, preco: i.preco ?? precoDe(a), em: new Date().toISOString() });
       E.matches = E.matches.slice(0, 200);
-      if (!guardar.ler("v2-dica-match", false)) { guardar.gravar("v2-dica-match", true); aviso("Match! Ele ficou guardado na aba Matches."); }
+      if (!guardar.ler("v2-dica-match", false)) { guardar.gravar("v2-dica-match", true); aviso("Match! Guardado em Matches."); }
     }
     // decisões de mais de 30 dias não precisam ficar guardadas
     const corte = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
@@ -306,7 +330,7 @@
   }
 
   function voltar() {
-    if (animando) return;
+    if (animando) { pendente.push(voltar); return; }
     const u = historicoAcoes.pop();
     if (!u) return;
     delete E.decisoes[chaveDecisao(u.i)];
@@ -376,7 +400,11 @@
     c.style.transition = "transform .28s ease-in, opacity .28s ease-in";
     c.style.transform = `translateX(${d === "match" ? "" : "-"}${innerWidth}px) rotate(${d === "match" ? 18 : -18}deg)`;
     c.style.opacity = "0";
-    setTimeout(() => { animando = false; decidir(d, item); }, 240);
+    setTimeout(() => {
+      animando = false; decidir(d, item);
+      const fila = pendente; pendente = [];
+      fila.forEach((f) => f());
+    }, 240);
   }
   const cartaDoTopo = () => document.querySelector("#palco .pilha .carta:last-child");
 
@@ -391,6 +419,7 @@
   /** Abre um diálogo por cima de tudo. opts: titulo, corpo (Node), aoFechar, fixo (não fecha por fora). Devolve { fechar }. */
   function abrirFolha({ titulo, corpo, aoFechar, fixo = false, rotulo }) {
     const abridor = document.activeElement;
+    tirarAviso();
     const no = el("div", { class: "folha" });
     const fechar = () => {
       const k = pilhaFolhas.findIndex((f) => f.no === no);
@@ -433,6 +462,7 @@
   // ------------------------------------------------------------- filtros
 
   function abrirFiltros() {
+    if (estadoDados !== "ok") { abrirFolha({ titulo: "Filtros", corpo: blocoErro() }); return; }
     const grupoLado = el("div", { class: "opcoes", role: "group", "aria-label": "Compra ou venda" });
     const grupoMerc = el("div", { class: "opcoes", role: "group", "aria-label": "Mercado" });
     const marcar = () => {
@@ -453,7 +483,7 @@
   }
 
   function mudar(parte) {
-    if (animando) return;
+    if (animando) { pendente.push(() => mudar(parte)); return; }
     Object.assign(P, parte);
     verTodos = false;
     gravarP(); sincronizar();
@@ -487,16 +517,17 @@
 
   // ------------------------------------------------------------- abrir a carta de um ativo
 
-  function abrirAtivo(tk, { lado } = {}) {
+  function abrirAtivo(tk, opts = {}) {
+    const lado = opts.lado, tf = opts.tf ?? P.tf;
     const a = V2Dados.ativo?.(tk) ?? { ticker: tk, rotulo: tk, nome: tk };
-    const itens = (V2Dados.doAtivo?.(tk, P.tf) ?? []).slice();
+    const itens = (V2Dados.doAtivo?.(tk, tf) ?? []).slice();
     const corpo = el("div", {});
     let vivo = null;
     const grupo = "folha";
     const mostrar = (item) => {
       limparCartas(grupo);
       corpo.querySelector(".carta")?.remove();
-      const c = item ? carta(item, { folha: true, grupo }) : cartaSemSinal(a);
+      const c = item ? carta(item, { folha: true, grupo }) : cartaSemSinal(a, tf);
       c._grupo = grupo;
       corpo.append(c);
       gestos(c, false);
@@ -518,9 +549,10 @@
 
   function selo(tk) {
     const its = V2Dados.doAtivo?.(tk, P.tf) ?? [];
-    if (!its.length) return el("span", { class: "selo nada" }, `Sem sinal ${quando(P.tf)}`);
+    if (!its.length) return el("span", { class: "selo nada" }, `Sem sinal ${semSinalQuando(P.tf)}`);
     const i = its.slice().sort((x, y) => (y.nota ?? 0) - (x.nota ?? 0))[0];
-    return el("span", { class: `selo ${i.lado}` }, `Sinal de ${i.lado} ${quando(i.tf)} · ${i.ganhos} de ${i.n}`);
+    const q = quandoCurto(i) === "hoje" ? " hoje" : ` · ${quandoCurto(i)}`;
+    return el("span", { class: `selo ${i.lado}` }, `${i.lado === "compra" ? "Compra" : "Venda"}${q} · deu certo ${i.ganhos} de ${i.n}`);
   }
   function miniGrafico(tk) {
     const caixa = el("div", { class: "mini", "aria-hidden": "true" });
@@ -536,10 +568,22 @@
   const limparMinis = () => { for (const g of minis) { try { g.destruir?.(); } catch { /* ignora */ } } minis = []; };
 
   const ehFavorito = (tk) => E.favoritos.includes(tk);
+  /** Devolve o foco ao botão da mesma linha (ou ao vizinho) depois de refazer a lista. */
+  function focoNaLista(ul, idx, seletor, tk, fallback) {
+    const bs = [...ul.querySelectorAll(seletor)];
+    const alvo = (tk && bs.find((b) => b.dataset.tk === tk)) || bs[Math.min(idx, bs.length - 1)] || fallback;
+    alvo?.focus?.();
+  }
   function alternarFavorito(tk) {
-    if (ehFavorito(tk)) E.favoritos = E.favoritos.filter((t) => t !== tk); else E.favoritos.unshift(tk);
+    const ul = $("lista-minhas");
+    const idx = [...ul.querySelectorAll("li")].findIndex((li) => li.querySelector(`.btn-mini[data-tk="${CSS.escape(tk)}"]`));
+    const a = V2Dados.ativo?.(tk) ?? { ticker: tk };
+    const antes = ehFavorito(tk);
+    if (antes) E.favoritos = E.favoritos.filter((t) => t !== tk); else E.favoritos.unshift(tk);
     gravarE();
     renderMinhas();
+    focoNaLista(ul, idx, ".btn-mini", tk, $("busca"));
+    anunciar(antes ? `${rot(a)} tirada da sua lista` : `${rot(a)} adicionada à sua lista`);
   }
   function linhaAtivo(a, { comMini }) {
     const fav = ehFavorito(a.ticker);
@@ -548,7 +592,7 @@
         logo(a.ticker, rot(a), 44),
         el("div", { class: "meio" }, el("b", { class: "sigla" }, rot(a)), el("div", { class: "sub" }, a.nome), selo(a.ticker)),
         comMini ? miniGrafico(a.ticker) : null),
-      el("button", { class: `btn-mini${fav ? " on" : ""}`, "aria-pressed": String(fav), "aria-label": fav ? `Tirar ${rot(a)} da lista` : `Acompanhar ${rot(a)}`,
+      el("button", { class: `btn-mini${fav ? " on" : ""}`, "data-tk": a.ticker, "aria-pressed": String(fav), "aria-label": fav ? `Tirar ${rot(a)} da lista` : `Acompanhar ${rot(a)}`,
         onclick: () => alternarFavorito(a.ticker) },
         fav ? svg("m5 12.500 4.500 4.500L19 7", { fill: "none", stroke: "currentColor", "stroke-width": "2.800", "stroke-linecap": "round", "stroke-linejoin": "round" })
           : svg("M12 5v14M5 12h14", { fill: "none", stroke: "currentColor", "stroke-width": "2.600", "stroke-linecap": "round" })));
@@ -557,6 +601,7 @@
     limparMinis();
     const ul = $("lista-minhas"), txt = $("busca").value.trim();
     ul.replaceChildren();
+    if (estadoDados !== "ok") { ul.append(el("li", { class: "vazio-lista" }, estadoDados === "erro" ? blocoErro() : "Carregando…")); return; }
     if (txt) {
       const r = V2Dados.buscar?.(txt) ?? [];
       if (!r.length) ul.append(el("li", { class: "vazio-lista" }, `Nenhuma empresa com “${txt}”.`));
@@ -577,6 +622,7 @@
   function renderMatches() {
     const ul = $("lista-matches");
     ul.replaceChildren();
+    if (estadoDados !== "ok") { ul.append(el("li", { class: "vazio-lista" }, estadoDados === "erro" ? blocoErro() : "Carregando…")); return; }
     if (!E.matches.length) {
       ul.append(el("li", { class: "vazio-lista" }, el("span", { class: "grande", "aria-hidden": "true" }, "♡"),
         "Nada por aqui ainda. Arraste uma carta para a direita ou toque em ♥ para dar match."));
@@ -588,14 +634,17 @@
       let desde = agora && m.preco ? (agora / m.preco - 1) * 100 : null;
       if (desde != null && m.lado === "venda") desde = -desde;
       ul.append(el("li", {},
-        el("button", { class: "linha", onclick: () => abrirAtivo(m.ticker, { lado: m.lado }), "aria-label": `Abrir ${rot(a)}` },
+        el("button", { class: "linha", onclick: () => abrirAtivo(m.ticker, { lado: m.lado, tf: m.tf }), "aria-label": `Abrir ${rot(a)}` },
           logo(m.ticker, rot(a), 44),
           el("div", { class: "meio" },
             el("b", { class: "sigla" }, rot(a)),
-            el("div", { class: "sub livre" }, `${m.lado === "compra" ? "Compra" : "Venda"} · deu certo ${m.ganhos} de ${m.n}`)),
-          el("div", { class: "dir" }, desde == null ? null : [el("b", { class: desde >= 0 ? "alta" : "baixa" }, pct(desde)), el("div", { class: "sub" }, "desde o match")])),
+            el("div", { class: "sub livre" }, `${m.lado === "compra" ? "Compra" : "Venda"} · deu certo ${m.ganhos} de ${m.n}${m.tf === "W" ? " em 8 semanas" : ""}`)),
+          el("div", { class: "dir" }, desde == null ? null : [el("b", { class: desde >= 0 ? "alta" : "baixa" }, pct(desde)), el("div", { class: "sub" }, `desde o match${m.em ? ` (${dataCurta(dataLocal(m.em))})` : ""}`)])),
         el("button", { class: "btn-mini", "aria-label": `Remover ${rot(a)}`, onclick: () => {
+          const idx = E.matches.indexOf(m);
           E.matches = E.matches.filter((x) => x !== m); gravarE(); contarMatches(); renderMatches();
+          focoNaLista(ul, idx, ".btn-mini", null, document.querySelector('.abas [data-aba="matches"]'));
+          anunciar(`${rot(a)} removida dos matches`);
         } }, svg("m6 6 12 12M18 6 6 18", { fill: "none", stroke: "currentColor", "stroke-width": "2.400", "stroke-linecap": "round" }))));
     }
   }
@@ -633,7 +682,10 @@
   // ------------------------------------------------------------- ligações
 
   function ligar() {
-    document.querySelectorAll("#seg-tf button").forEach((b) => b.addEventListener("click", () => mudar({ tf: b.dataset.tf })));
+    document.querySelectorAll("#seg-tf button").forEach((b) => b.addEventListener("click", () => {
+      mudar({ tf: b.dataset.tf });
+      if (aba === "descobrir") $("palco").focus({ preventScroll: true });   // as setas continuam valendo
+    }));
     document.querySelectorAll(".abas button").forEach((b) => b.addEventListener("click", () => irPara(b.dataset.aba)));
     $("btn-filtros").addEventListener("click", abrirFiltros);
     $("btn-nao").addEventListener("click", () => jogar(cartaDoTopo(), "nao"));
@@ -645,7 +697,7 @@
       if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
       if (ev.key === "Escape") { if (pilhaFolhas.length) { ev.preventDefault(); const f = pilhaFolhas[pilhaFolhas.length - 1]; f.fixo ? null : f.fechar(); } return; }
       if (pilhaFolhas.length || aba !== "descobrir" || /input|select|textarea/i.test(ev.target.tagName)) return;
-      if (ev.target.closest?.(".seg, .abas")) return;   // setas nos controles não decidem a carta
+      if (ev.target.closest?.("[contenteditable], [role=slider], [role=tablist], [role=radiogroup], [role=listbox], [role=menu]")) return;   // só quem usa setas de verdade
       const c = cartaDoTopo();
       if (ev.key === "ArrowLeft") { ev.preventDefault(); jogar(c, "nao"); }
       else if (ev.key === "ArrowRight") { ev.preventDefault(); jogar(c, "match"); }
@@ -659,17 +711,35 @@
     ligar();
     sincronizar();
     contarMatches();
+    await carregarDados();
+    renderAba();
+    if (estadoDados === "ok") intro();
+  }
+
+  function controlesDados() {
+    const ok = estadoDados === "ok";
+    $("btn-filtros").disabled = !ok; $("busca").disabled = !ok;
+  }
+  async function carregarDados() {
+    estadoDados = "carregando"; controlesDados();
     try {
       const logos = fetch("../assets/logos/logos.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
       await V2Dados.carregar({ base: "../" });
       LOGOS = (await logos) ?? {};
-    } catch {
-      $("palco").replaceChildren(el("div", { class: "fim" }, el("h2", {}, "Não deu para carregar"),
-        el("p", {}, "Confira a conexão e tente de novo."), el("button", { class: "botao primario", onclick: () => location.reload() }, "Tentar de novo")));
-      return;
-    }
-    desenhar();
-    intro();
+      estadoDados = "ok";
+    } catch { estadoDados = "erro"; }
+    controlesDados();
+  }
+  async function tentarDeNovo() {
+    pilhaFolhas.slice().forEach((f) => { if (!f.fixo) f.fechar(); });
+    estadoDados = "carregando"; renderAba();
+    await carregarDados();
+    renderAba();
+    if (estadoDados === "ok") intro();
+  }
+  function blocoErro() {
+    return el("div", { class: "fim" }, el("h2", {}, "Não deu para carregar"),
+      el("p", {}, "Confira a conexão e tente de novo."), el("button", { class: "botao primario", onclick: tentarDeNovo }, "Tentar de novo"));
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();

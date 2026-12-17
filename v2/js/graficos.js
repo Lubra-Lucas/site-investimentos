@@ -23,7 +23,9 @@
   function nf(v, d) {
     return Number(v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
   }
-  function preco(v) { return nf(v, v >= 1000 ? 0 : 2); }
+  function casasPreco(v) { v = Math.abs(v); return v >= 10000 ? 0 : v >= 1 ? 2 : v >= 0.1 ? 4 : v >= 0.01 ? 5 : 6; }
+  function preco(v) { return nf(v, casasPreco(v)); }
+  function simbolo(m) { return m === "BRL" ? "R$ " : m === "USD" ? "US$ " : ""; }
   function pct(v, sinal) {
     var s = nf(Math.abs(v), 1) + "%";
     return (v > 0 ? "+" : v < 0 ? "\u2212" : "") + s;
@@ -107,10 +109,10 @@
     function desenhar(m) {
       limpar(host);
       if (!candles.length) return;
-      var W = m.w, H = Math.max(m.h, 150);
+      var W = m.w, H = Math.max(m.h, 90);
       var padE = 6, padD = 10, padT = 26, padB = 22;
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", height: m.h >= H ? "100%" : H, "aria-hidden": "true" });
-      svg.style.display = "block"; svg.style.overflow = "visible";
+      svg.style.display = "block"; svg.style.overflow = "hidden";
       svg.style.fontFamily = FONTE;
 
       var min = Infinity, max = -Infinity;
@@ -132,13 +134,14 @@
       el("stop", { offset: "0%", "stop-color": cor, "stop-opacity": ".32" }, g);
       el("stop", { offset: "100%", "stop-color": cor, "stop-opacity": "0" }, g);
 
-      // grade: 3 linhas de preço discretas com rótulo
-      [max - folga, (max + min) / 2, min + folga].forEach(function (v, k) {
+      // grade: 3 linhas de preço discretas; os rótulos são colocados depois, fugindo dos pontos
+      var rotulosEixo = [];
+      [max - folga, (max + min) / 2, min + folga].forEach(function (v) {
         var y = Y(v);
         el("line", { x1: padE, x2: W - padD, y1: y, y2: y, stroke: C.grade, "stroke-width": 1, "stroke-dasharray": "2 5" }, svg);
-        var t = el("text", { x: padE + 2, y: y - 4, fill: C.fraco, "font-size": 10.5, stroke: C.fundo, "stroke-width": 3, "paint-order": "stroke", "stroke-linejoin": "round" }, svg);
-        t.textContent = preco(v);
+        rotulosEixo.push({ y: y, txt: simbolo(o.moeda) + preco(v) });
       });
+      var camadaEixo = el("g", null, svg);
 
       var pts = candles.map(function (c, i) { return X(i).toFixed(1) + "," + Y(c.c).toFixed(1); });
       var d = "M" + pts.join("L");
@@ -173,8 +176,8 @@
       });
 
       // marcador de hoje
-      var rotH = o.tf === "W" ? "esta semana" : "hoje";
-      var wH = 38, hH = 18;
+      var rotH = o.rotulo || (o.tf === "W" ? "esta semana" : "hoje");
+      var hH = 18, wH = Math.min(W - 4, Math.ceil(rotH.length * 6.5 + 16));
       var hxl = Math.min(Math.max(hx - wH / 2, 2), W - wH - 2);
       var hyl = hy - 12 - hH; var abaixo = false;
       if (hyl < 2) { hyl = hy + 12; abaixo = true; }
@@ -186,6 +189,20 @@
       el("rect", { x: hxl, y: hyl, width: wH, height: hH, rx: 9, fill: C.texto }, camadaTexto);
       var th = el("text", { x: hxl + wH / 2, y: hyl + 12.5, "text-anchor": "middle", fill: C.fundo, "font-size": 11, "font-weight": 700 }, camadaTexto);
       th.textContent = rotH;
+
+      // rótulos de preço do eixo: à esquerda; se baterem em ponto/pílula, tenta à direita, abaixo da linha; senão some
+      rotulosEixo.forEach(function (L) {
+        var w = L.txt.length * 5.9 + 6, h = 13;
+        var cands = [[padE + 1, L.y - h - 2], [W - padD - w, L.y - h - 2], [padE + 1, L.y + 2], [W - padD - w, L.y + 2]];
+        for (var k = 0; k < cands.length; k++) {
+          var r = { x: cands[k][0], y: cands[k][1], w: w, h: h };
+          if (r.y < 0 || r.y + h > H - padB + 4 || bate(r)) continue;
+          ocupados.push(r);
+          var t = el("text", { x: r.x + 1, y: r.y + h - 3, fill: C.fraco, "font-size": 10.5, stroke: C.fundo, "stroke-width": 3, "paint-order": "stroke", "stroke-linejoin": "round" }, camadaEixo);
+          t.textContent = L.txt;
+          break;
+        }
+      });
 
       // resultados nos últimos 4 casos (mais recente primeiro; esconde o que colide)
       var ult = casos.slice(-4).reverse();
@@ -252,6 +269,10 @@
   function velas(host, o) {
     o = o || {};
     var candles = janela(o.candles || [], o.tf === "W" ? "W" : "D");
+    var pref = simbolo(o.moeda), pmin = Infinity;
+    candles.forEach(function (c) { if (c.l < pmin) pmin = c.l; });
+    var dec = isFinite(pmin) ? casasPreco(pmin) : 2;
+    function fmtVela(p) { return pref + Number(p).toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
     return carregarLWC().then(function (L) {
       limpar(host);
       var datas = candles.map(function (c) { return c.d; });
@@ -266,7 +287,7 @@
         timeScale: { borderVisible: false, rightOffset: 3 },
         crosshair: { mode: 1 },
         handleScale: { mouseWheel: false },
-        localization: { locale: "pt-BR" }
+        localization: { locale: "pt-BR", priceFormatter: function (p) { return fmtVela(p); } }
       });
       var serie = chart.addSeries(L.CandlestickSeries, {
         upColor: C.verde, downColor: C.vermelho, borderVisible: false,
