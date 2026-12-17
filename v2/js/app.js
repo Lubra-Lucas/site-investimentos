@@ -190,6 +190,10 @@
       el("div", { class: "replay-caixa", "data-sem-arrastar": "" }),
       el("div", { class: "replay-linha" },
         el("p", { class: "replay-txt", "aria-live": "polite" }),
+        el("div", { class: "replay-tipo", role: "group", "aria-label": "Tipo de gráfico", "data-sem-arrastar": "", hidden: true,
+          onpointerdown: (ev) => ev.stopPropagation(), onclick: (ev) => ev.stopPropagation() },
+          ...["linha", "velas"].map((t) => el("button", { class: "tipo-btn", "data-tipo": t, type: "button", "aria-pressed": String(tipoReplay() === t),
+            onclick: (ev) => { ev.stopPropagation(); gravarTipo(t); c.querySelectorAll(".tipo-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tipo === t))); if (c._d?.casos?.length) iniciarReplay(c); } }, t === "linha" ? "Linha" : "Velas"))),
         el("button", { class: "ver-de-novo", hidden: true, onclick: (ev) => { ev.stopPropagation(); c._replay?.repetir?.(); } }, "↻ ver de novo")));
     const foto3 = el("div", { class: "foto", "data-foto": "2", hidden: true },
       el("div", { class: "legenda-foto" }, i.tf === "W" ? "Preço semana a semana" : "Preço dia a dia",
@@ -250,6 +254,8 @@
 
   // ---- foto 2: barras clicáveis + replay do caso escolhido
 
+  const tipoReplay = () => { try { return localStorage.getItem("v2-replay-tipo") === "velas" ? "velas" : "linha"; } catch { return "linha"; } };
+  const gravarTipo = (t) => { try { localStorage.setItem("v2-replay-tipo", t); } catch { /* ignora */ } };
   async function montarVezes(c) {
     const foto = c.querySelector('.foto[data-foto="1"]');
     const bcx = foto.querySelector(".barras-caixa"), rcx = foto.querySelector(".replay-caixa");
@@ -300,9 +306,9 @@
     rcx.classList.remove("vazio"); rcx.replaceChildren();
     const caso = d.casos[c._sel], m = moedaDe(i);
     txt.textContent = `${i.tf === "W" ? "Sinal da semana de" : "Sinal de"} ${dataLonga(caso.sinal)} · entrada ${precoTxt(caso.entrada, m)} → saída ${precoTxt(caso.saida, m)}`;
-    btn.hidden = false;
+    btn.hidden = false; foto.querySelector(".replay-tipo").hidden = false;
     try {
-      const g = await V2Graficos.replay(rcx, { candles: d.candles, caso, lado: i.lado, tf: i.tf, moeda: m });
+      const g = await V2Graficos.replay(rcx, { candles: d.candles, caso, lado: i.lado, tf: i.tf, moeda: m, tipo: tipoReplay() });
       if (c._morta || eu !== c._tokenReplay || c._foto !== 1) { g?.destruir?.(); return; }
       if (g) { c._replay = g; c._graficos.push(g); }
     } catch { if (eu === c._tokenReplay) { btn.hidden = true; falha(rcx, "Não deu para mostrar esta vez"); } }

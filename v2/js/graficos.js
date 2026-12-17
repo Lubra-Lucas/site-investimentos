@@ -6,7 +6,7 @@
   var C = {
     verde: "#22b07d", vermelho: "#f06a6e", azul: "#4c8dff",
     texto: "#e9edf3", fraco: "#8b96a7", fundo: "#0c1016",
-    grade: "rgba(139,150,167,.14)"
+    grade: "rgba(139,150,167,.14)", velaAlta: "#3c8f74", velaBaixa: "#b5686b"
   };
   var FONTE = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
   var NS = "http://www.w3.org/2000/svg";
@@ -316,6 +316,7 @@
   }
 
   /* ---------- barras (clicáveis) ---------- */
+  function dm(s) { var p = String(s).split("-"); return p[2] + "/" + p[1]; }
   function fdata(s) { var p = String(s).split("-"); return p[2] + "/" + p[1] + "/" + p[0].slice(2); }
   function barras(host, o) {
     o = o || {};
@@ -415,7 +416,7 @@
 
   function replay(host, o) {
     o = o || {};
-    var candles = o.candles || [], caso = o.caso, venda = o.lado === "venda", sem = o.tf === "W";
+    var candles = o.candles || [], caso = o.caso, venda = o.lado === "venda", sem = o.tf === "W", velas = o.tipo === "velas";
     var lado = venda ? -1 : 1, vel = o.velocidade > 0 ? o.velocidade : 1;
     var n = candles.length, datas = candles.map(function (c) { return c.d; });
     if (n < 2 || !caso) { indisponivel(host); return Promise.resolve({ destruir: function () { limpar(host); }, repetir: function () {} }); }
@@ -482,10 +483,13 @@
       var padE = 8, padD = 8, padT = 66, padB = 24, cw = W - padE - padD, ch = H - padT - padB;
       var lo = Math.max(0, Math.floor(start) - 1), hi = Math.min(n - 1, Math.ceil(start + cnt - 1) + 1);
       var min = Infinity, max = -Infinity, k;
-      for (k = lo; k <= hi; k++) { if (P[k] < min) min = P[k]; if (P[k] > max) max = P[k]; }
+      for (k = lo; k <= hi; k++) {
+        var vmin = velas ? Math.min(candles[k].l, P[k]) : P[k], vmax = velas ? Math.max(candles[k].h, P[k]) : P[k];
+        if (vmin < min) min = vmin; if (vmax > max) max = vmax;
+      }
       if (max === min) { max += 1; min -= 1; }
-      var fg = (max - min) * 0.12, fx = (max - min) * 0.30;   // folga maior do lado da etiqueta de entrada
-      if (venda) { max += fx; min -= fg; } else { min -= fx; max += fg; }
+      var fp = (max - min) * 0.24;   // folga dos dois lados: cabe a etiqueta de entrada e a de saída
+      max += fp; min -= fp;
       var step = cw / (cnt - 1);
       function X(i) { return padE + (i - start) * step; }
       function Y(v) { return padT + (1 - (v - min) / (max - min)) * ch; }
@@ -497,6 +501,9 @@
       var e = I + (J - I) * suave(prog);                    // posição da ponta
       var fim = prog >= 1;
       if (fim && dica) esconderDica();
+      var ok = resultado > 0, dir = caso.saida >= caso.entrada ? 1 : -1;   // dir: para onde a faixa cresce (1 = para cima)
+      function precoEm(x) { var q = Math.min(J, Math.floor(x)); return q >= J ? P[J] : P[q] + (P[q + 1] - P[q]) * (x - q); }
+      var xe = X(I), ye = Y(caso.entrada);
 
       // grade + rótulos de preço
       var defs = el("defs", null, svg);
@@ -510,80 +517,125 @@
         t.textContent = simbolo(o.moeda) + preco(v);
       });
 
-      // limite do que já foi "revelado" no caminho
-      var lim = fim ? n - 1 : I;
-      // caminho: antes da entrada (azul), durante a operação (verde/vermelho), depois da saída (azul)
-      var antes = fatia(0, I);
-      if (antes.length > 1) el("path", { d: "M" + antes.join("L"), fill: "none", stroke: C.azul, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      // faixa da operação (atrás do preço): da entrada até a ponta, no tempo e na altura
+      var eFaixa = fim ? J : e, xf = X(eFaixa), yf = Y(precoEm(eFaixa));
+      if (xf - xe > 0.5 && !(xf < 0 || xe > W)) {
+        var fx0 = Math.max(xe, 0), fx1 = Math.min(xf, W);
+        el("rect", { x: fx0, y: Math.min(ye, yf), width: Math.max(0, fx1 - fx0), height: Math.max(1.5, Math.abs(yf - ye)),
+          fill: cor, "fill-opacity": velas ? ".17" : ".2", stroke: cor, "stroke-opacity": ".45", "stroke-width": 1 }, svg);
+      }
+
+      if (!velas) {
+        // linha do fechamento: antes da entrada (azul), durante (verde/vermelho), depois da saída (azul)
+        var antes = fatia(0, I);
+        if (antes.length > 1) el("path", { d: "M" + antes.join("L"), fill: "none", stroke: C.azul, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      }
       var valE = pctPonta(e);
       var corPonta = valE > 0 ? C.verde : valE < 0 ? C.vermelho : C.fraco;
-      var durante = [];
       var kmax = fim ? J : Math.floor(e);
-      for (k = Math.max(I, lo); k <= Math.min(kmax, hi); k++) durante.push(X(k).toFixed(1) + "," + Y(P[k]).toFixed(1));
-      if (!fim && Math.floor(e) < J && Math.floor(e) + 1 <= hi) {
-        var f = e - Math.floor(e), kk = Math.floor(e);
-        durante.push(X(e).toFixed(1) + "," + Y(P[kk] + (P[kk + 1] - P[kk]) * f).toFixed(1));
-      }
-      var corTrecho = fim ? cor : corPonta;
-      var todosPts = antes.concat(durante.slice(1));
-      if (fim) todosPts = todosPts.concat(fatia(J, n - 1).slice(1));
-      if (todosPts.length > 1) {
-        var ult = todosPts[todosPts.length - 1].split(",")[0];
-        el("path", { d: "M" + todosPts.join("L") + "L" + ult + "," + (H - padB) + "L" + todosPts[0].split(",")[0] + "," + (H - padB) + "Z", fill: "url(#" + u + "g)" }, svg, true);
-      }
-      if (durante.length > 1) el("path", { d: "M" + durante.join("L"), fill: "none", stroke: corTrecho, "stroke-width": 2.6, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
-      if (fim) {
-        var depois = fatia(J, n - 1);
-        if (depois.length > 1) el("path", { d: "M" + depois.join("L"), fill: "none", stroke: C.azul, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round", "stroke-opacity": ".75" }, svg);
+      if (!velas) {
+        var durante = [];
+        for (k = Math.max(I, lo); k <= Math.min(kmax, hi); k++) durante.push(X(k).toFixed(1) + "," + Y(P[k]).toFixed(1));
+        if (!fim && Math.floor(e) < J && Math.floor(e) + 1 <= hi) {
+          var f = e - Math.floor(e), kk = Math.floor(e);
+          durante.push(X(e).toFixed(1) + "," + Y(P[kk] + (P[kk + 1] - P[kk]) * f).toFixed(1));
+        }
+        var corTrecho = fim ? cor : corPonta;
+        var todosPts = antes.concat(durante.slice(1));
+        if (fim) todosPts = todosPts.concat(fatia(J, n - 1).slice(1));
+        if (todosPts.length > 1) {
+          var ult = todosPts[todosPts.length - 1].split(",")[0];
+          el("path", { d: "M" + todosPts.join("L") + "L" + ult + "," + (H - padB) + "L" + todosPts[0].split(",")[0] + "," + (H - padB) + "Z", fill: "url(#" + u + "g)" }, svg, true);
+        }
+        if (durante.length > 1) el("path", { d: "M" + durante.join("L"), fill: "none", stroke: corTrecho, "stroke-width": 2.6, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+        if (fim) {
+          var depois = fatia(J, n - 1);
+          if (depois.length > 1) el("path", { d: "M" + depois.join("L"), fill: "none", stroke: C.azul, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round", "stroke-opacity": ".75" }, svg);
+        }
+      } else {
+        // velas: até a entrada já desenhadas; depois surgem uma a uma; depois da saída só no fim
+        var largura = Math.max(1.6, Math.min(step * 0.62, 16));
+        for (k = lo; k <= hi; k++) {
+          if (k > I && k > kmax && !(fim && k >= J)) continue;
+          var c = candles[k], xc = X(k), subiu = c.c >= c.o, cc = subiu ? C.velaAlta : C.velaBaixa;
+          var yo = Y(c.o), yc = Y(c.c);
+          el("line", { x1: xc, x2: xc, y1: Y(c.h), y2: Y(c.l), stroke: cc, "stroke-width": 1.2, "stroke-opacity": ".9" }, svg);
+          el("rect", { x: xc - largura / 2, y: Math.min(yo, yc), width: largura, height: Math.max(1.4, Math.abs(yc - yo)), fill: cc, "fill-opacity": ".92", rx: largura > 5 ? 1 : 0 }, svg);
+        }
       }
 
       // outras vezes (discretas)
       outros.forEach(function (c) {
         if (c.j < lo - 1 || c.i > hi + 1) return;
-        el("line", { x1: X(c.i), y1: Y(c.e), x2: X(c.j), y2: Y(c.s), stroke: c.ret > 0 ? C.verde : C.vermelho, "stroke-opacity": ".35", "stroke-width": 1.2, "stroke-dasharray": "2 3" }, svg);
-        el("circle", { cx: X(c.i), cy: Y(c.e), r: 3, fill: C.verde, "fill-opacity": ".6", stroke: C.fundo, "stroke-width": 1 }, svg);
-        el("circle", { cx: X(c.j), cy: Y(c.s), r: 3, fill: C.vermelho, "fill-opacity": ".6", stroke: C.fundo, "stroke-width": 1 }, svg);
+        el("line", { x1: X(c.i), y1: Y(c.e), x2: X(c.j), y2: Y(c.s), stroke: c.ret > 0 ? C.verde : C.vermelho, "stroke-opacity": ".3", "stroke-width": 1.2, "stroke-dasharray": "2 3" }, svg);
+        el("circle", { cx: X(c.i), cy: Y(c.e), r: 3, fill: C.verde, "fill-opacity": ".55", stroke: C.fundo, "stroke-width": 1 }, svg);
+        el("circle", { cx: X(c.j), cy: Y(c.s), r: 3, fill: C.vermelho, "fill-opacity": ".55", stroke: C.fundo, "stroke-width": 1 }, svg);
       });
 
-      function pill(cx, cy, w, h, brd, fill) {
-        var x = Math.min(Math.max(cx - w / 2, 3), W - w - 3), y = Math.min(Math.max(cy - h / 2, 3), H - padB - h - 2);
+      // linha tracejada no preço de entrada
+      var xTr = Math.max(xe, 0), xTr2 = Math.min(X(fim ? J : e), W);
+      if (xTr2 > xTr) el("line", { x1: xTr, x2: xTr2, y1: ye, y2: ye, stroke: C.texto, "stroke-opacity": ".75", "stroke-width": 1.3, "stroke-dasharray": "5 4" }, svg);
+
+      var caixas = [];
+      function pill(cx, cy, w, h, brd, fill, yMin) {
+        var x = Math.min(Math.max(cx - w / 2, 3), W - w - 3), y = Math.min(Math.max(cy - h / 2, yMin == null ? 3 : yMin), H - padB - h - 2);
+        // colisão: se bater numa etiqueta já posta, desliza para o lado oposto
+        for (var tent = 0; tent < 4; tent++) {
+          var b = null;
+          for (var q = 0; q < caixas.length; q++) { var z = caixas[q]; if (x < z.x + z.w + 4 && x + w + 4 > z.x && y < z.y + z.h + 3 && y + h + 3 > z.y) { b = z; break; } }
+          if (!b) break;
+          var ny = y < b.y ? b.y - h - 4 : b.y + b.h + 4;
+          if (ny < (yMin == null ? 3 : yMin) || ny > H - padB - h - 2) ny = y < b.y ? b.y + b.h + 4 : b.y - h - 4;
+          y = Math.min(Math.max(ny, yMin == null ? 3 : yMin), H - padB - h - 2);
+        }
         el("rect", { x: x, y: y, width: w, height: h, rx: h / 2 > 14 ? 14 : h / 2, fill: fill || C.fundo, "fill-opacity": ".95", stroke: brd, "stroke-width": 1.4 }, svg);
-        return { x: x, y: y, w: w, h: h };
+        var bx = { x: x, y: y, w: w, h: h }; caixas.push(bx); return bx;
       }
-      // entrada
-      var xe = X(I), ye = Y(caso.entrada);
-      var dm = caso.entradaData.split("-"); var txtE = "entrada " + dm[2] + "/" + dm[1];
-      var wE = txtE.length * 6.4 + 18;
-      var subE = venda ? ye - 24 : ye + 24;   // compra: etiqueta abaixo; venda: acima
-      if (subE > H - padB - 14) subE = ye - 24;
-      if (subE < 16) subE = ye + 24;
-      if (xe > -40 && xe < W + 40) {
-        var bE = pill(xe, subE, wE, 22, C.verde);
-        var tE = el("text", { x: bE.x + wE / 2, y: bE.y + 15, "text-anchor": "middle", fill: C.verde, "font-size": 11.5, "font-weight": 700 }, svg);
-        tE.textContent = txtE;
-        el("circle", { cx: xe, cy: ye, r: 6, fill: C.verde, stroke: C.fundo, "stroke-width": 2 }, svg);
+      var xs = X(J), ys = Y(caso.saida), moeda = simbolo(o.moeda);
+      var big = (ok ? "✓ " : "✗ ") + pct(resultado);
+      var quando = dias + (sem ? (dias === 1 ? " semana depois" : " semanas depois") : (dias === 1 ? " pregão depois" : " pregões depois"));
+      var wB = Math.max(big.length * 13.5 + 26, quando.length * 6.6 + 24), hB = 52;
+      if (fim) {
+        // selo grande primeiro: ocupa o topo e as etiquetas desviam dele
+        var bB = pill(W / 2, 8 + hB / 2, wB, hB, cor, C.fundo);
+        var t1 = el("text", { x: bB.x + wB / 2, y: bB.y + 26, "text-anchor": "middle", fill: cor, "font-size": 22, "font-weight": 800 }, svg);
+        t1.textContent = big;
+        var t2 = el("text", { x: bB.x + wB / 2, y: bB.y + 43, "text-anchor": "middle", fill: C.fraco, "font-size": 11.5 }, svg);
+        t2.textContent = quando;
+        // texto dentro da faixa (venda: o lucro vem da queda)
+        if (venda && ok && xs - xe > 120 && Math.abs(ys - ye) > 20) {
+          var tv = el("text", { x: (Math.max(xe, 0) + Math.min(xs, W)) / 2, y: (ye + ys) / 2 + 4, "text-anchor": "middle", fill: C.verde, "font-size": 11.5, "font-weight": 700, "fill-opacity": ".95" }, svg);
+          tv.textContent = "preço caiu = lucro";
+        }
       }
-      // ponta / saída
-      if (!fim) {
-        var xt = X(e), kk2 = Math.floor(e), ff = e - kk2, yt = Y(P[kk2] + ((P[kk2 + 1] != null ? P[kk2 + 1] : P[kk2]) - P[kk2]) * ff);
+      // pontos de entrada (sempre) e de saída (no fim)
+      if (xe > -40 && xe < W + 40) el("circle", { cx: xe, cy: ye, r: 6, fill: C.verde, stroke: C.fundo, "stroke-width": 2 }, svg);
+      if (fim) {
+        var yMinL = padT - 6;
+        var dE = dm(caso.entradaData), dS = dm(caso.saidaData);
+        var txtE = "Entrada " + dE + " · " + moeda + preco(caso.entrada), txtS = "Saída " + dS + " · " + moeda + preco(caso.saida);
+        var wE = txtE.length * 6.3 + 18, wS = txtS.length * 6.3 + 18;
+        if (xs > -60 && xs < W + 60) {
+          pill(xs, dir > 0 ? ys - 20 : ys + 20, wS, 22, C.vermelho, null, yMinL);
+          var bS = caixas[caixas.length - 1];
+          var tS = el("text", { x: bS.x + wS / 2, y: bS.y + 15, "text-anchor": "middle", fill: C.vermelho, "font-size": 11.5, "font-weight": 700 }, svg);
+          tS.textContent = txtS;
+          el("circle", { cx: xs, cy: ys, r: 6.5, fill: C.vermelho, stroke: C.fundo, "stroke-width": 2 }, svg);
+        }
+        if (xe > -60 && xe < W + 60) {
+          pill(xe, dir > 0 ? ye + 20 : ye - 20, wE, 22, C.verde, null, yMinL);
+          var bE = caixas[caixas.length - 1];
+          var tE = el("text", { x: bE.x + wE / 2, y: bE.y + 15, "text-anchor": "middle", fill: C.verde, "font-size": 11.5, "font-weight": 700 }, svg);
+          tE.textContent = txtE;
+        }
+      } else {
+        var xt = X(e), yt = Y(precoEm(e));
         var txt = pct(Math.abs(valE) < 0.05 ? 0 : valE), wt = txt.length * 8 + 18;
         var acima = yt - 28 > padT - 14;
         var bt = pill(xt, acima ? yt - 24 : yt + 24, wt, 24, corPonta);
         var tt = el("text", { x: bt.x + wt / 2, y: bt.y + 16.5, "text-anchor": "middle", fill: corPonta, "font-size": 13.5, "font-weight": 700 }, svg);
         tt.textContent = txt;
         el("circle", { cx: xt, cy: yt, r: 5.5, fill: C.texto, stroke: corPonta, "stroke-width": 2.6 }, svg);
-      } else {
-        var xs = X(J), ys = Y(caso.saida);
-        var ok = resultado > 0;
-        var big = (ok ? "✓ " : "✗ ") + pct(resultado);
-        var quando = dias + (sem ? (dias === 1 ? " semana depois" : " semanas depois") : (dias === 1 ? " pregão depois" : " pregões depois"));
-        var wB = Math.max(big.length * 13.5 + 26, quando.length * 6.6 + 24), hB = 52;
-        var bB = pill(W / 2, 8 + hB / 2, wB, hB, cor, C.fundo);
-        var t1 = el("text", { x: bB.x + wB / 2, y: bB.y + 26, "text-anchor": "middle", fill: cor, "font-size": 22, "font-weight": 800 }, svg);
-        t1.textContent = big;
-        var t2 = el("text", { x: bB.x + wB / 2, y: bB.y + 43, "text-anchor": "middle", fill: C.fraco, "font-size": 11.5 }, svg);
-        t2.textContent = quando;
-        el("circle", { cx: xs, cy: ys, r: 6.5, fill: C.vermelho, stroke: C.fundo, "stroke-width": 2 }, svg);
       }
       // datas das pontas visíveis
       var a = el("text", { x: padE, y: H - 6, fill: C.fraco, "font-size": 10.5 }, svg);
