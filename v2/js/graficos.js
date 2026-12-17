@@ -1,0 +1,389 @@
+/* Carteira Terminal v2 — gráficos. window.V2Graficos: linha, velas, barras, mini.
+   JS puro, sem dependências (velas carrega o Lightweight Charts 5.2.1 sob demanda). */
+(function () {
+  "use strict";
+
+  var C = {
+    verde: "#22b07d", vermelho: "#f06a6e", azul: "#4c8dff",
+    texto: "#e9edf3", fraco: "#8b96a7", fundo: "#0c1016",
+    grade: "rgba(139,150,167,.14)"
+  };
+  var FONTE = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
+  var NS = "http://www.w3.org/2000/svg";
+  var LWC_URL = "https://unpkg.com/lightweight-charts@5.2.1/dist/lightweight-charts.standalone.production.js";
+  var uid = 0;
+
+  /* ---------- utilidades ---------- */
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function nf(v, d) {
+    return Number(v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function preco(v) { return nf(v, v >= 1000 ? 0 : 2); }
+  function pct(v, sinal) {
+    var s = nf(Math.abs(v), 1) + "%";
+    return (v > 0 ? "+" : v < 0 ? "\u2212" : "") + s;
+  }
+  function medir(host) {
+    var r = host.getBoundingClientRect();
+    return { w: Math.max(0, Math.round(r.width)), h: Math.max(0, Math.round(r.height)) };
+  }
+  function observar(host, fn) {
+    var ro = null, raf = 0, ult = "";
+    function tick() {
+      raf = 0;
+      var m = medir(host), k = m.w + "x" + m.h;
+      if (k === ult || !m.w) return;
+      ult = k; fn(m);
+    }
+    function agenda() { if (!raf) raf = requestAnimationFrame(tick); }
+    if (typeof ResizeObserver !== "undefined") { ro = new ResizeObserver(agenda); ro.observe(host); }
+    else window.addEventListener("resize", agenda);
+    agenda();
+    return function () {
+      if (ro) ro.disconnect(); else window.removeEventListener("resize", agenda);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }
+  function limpar(host) { while (host.firstChild) host.removeChild(host.firstChild); }
+  function janela(candles, tf) { return candles.slice(-(tf === "W" ? 156 : 250)); }
+  /* Janela da linha: a padrão, alargada (com folga de alguns candles) até incluir a entrada das 3 últimas vezes
+     que o sinal apareceu, para a pessoa ver o sinal "funcionando"; no máximo ~4 anos no D e ~6 no W. */
+  function janelaLinha(candles, tf, casos) {
+    var padrao = tf === "W" ? 156 : 250, max = tf === "W" ? 312 : 1000;
+    var ent = (casos || []).map(function (c) { return c.entradaData; }).filter(Boolean).sort();
+    var alvo = ent.length ? ent[Math.max(0, ent.length - 3)] : null;
+    var n = padrao;
+    if (alvo) {
+      var i = indiceData(candles.map(function (c) { return c.d; }), alvo);
+      if (i >= 0) n = Math.max(padrao, Math.min(max, candles.length - i + 8));
+    }
+    return candles.slice(-n);
+  }
+  /* índice do candle com data == d, ou o primeiro posterior; -1 se passa do fim */
+  function indiceData(datas, d) {
+    var lo = 0, hi = datas.length;
+    while (lo < hi) { var m = (lo + hi) >> 1; if (datas[m] < d) lo = m + 1; else hi = m; }
+    return lo >= datas.length ? -1 : lo;
+  }
+  function resumoCasos(casos) {
+    var n = casos.length, g = 0;
+    casos.forEach(function (c) { if (c.ret > 0) g++; });
+    return { n: n, g: g };
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  /* ---------- linha ---------- */
+  function linha(host, o) {
+    o = o || {};
+    var candles = janelaLinha(o.candles || [], o.tf, o.casos);
+    var datas = candles.map(function (c) { return c.d; });
+    var casos = [];
+    (o.casos || []).forEach(function (c) {
+      var i = indiceData(datas, c.entradaData);
+      if (i < 0 || c.entradaData < datas[0]) return;           // fora da janela
+      var j = indiceData(datas, c.saidaData);
+      if (j < 0 || j <= i) return;                              // saída ainda não aconteceu
+      casos.push({ i: i, j: j, e: c.entrada, s: c.saida, ret: c.ret });
+    });
+    var resumo = resumoCasos(casos);
+    var hojeIdx = datas.length - 1;
+    if (o.sinalHoje) { var h = indiceData(datas, o.sinalHoje); if (h >= 0) hojeIdx = h; }
+    var u = "vg" + (++uid);
+
+    host.setAttribute("role", "img");
+    var rot = candles.length
+      ? "Preço de fechamento " + (o.tf === "W" ? "nas últimas semanas" : "no último ano") + ". " +
+        (casos.length ? casos.length + (casos.length === 1 ? " sinal anterior, " : " sinais anteriores, ") +
+          resumo.g + (resumo.g === 1 ? " com lucro." : " com lucro.") : "Nenhum sinal anterior neste período.") +
+        " Último preço " + preco(candles[candles.length - 1].c) + "."
+      : "Sem dados de preço.";
+    host.setAttribute("aria-label", rot);
+
+    function desenhar(m) {
+      limpar(host);
+      if (!candles.length) return;
+      var W = m.w, H = Math.max(m.h, 150);
+      var padE = 6, padD = 10, padT = 26, padB = 22;
+      var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", height: m.h >= H ? "100%" : H, "aria-hidden": "true" });
+      svg.style.display = "block"; svg.style.overflow = "visible";
+      svg.style.fontFamily = FONTE;
+
+      var min = Infinity, max = -Infinity;
+      candles.forEach(function (c) { if (c.c < min) min = c.c; if (c.c > max) max = c.c; });
+      casos.forEach(function (c) { min = Math.min(min, c.e, c.s); max = Math.max(max, c.e, c.s); });
+      if (max === min) { max += 1; min -= 1; }
+      var folga = (max - min) * 0.06; min -= folga; max += folga;
+      var n = candles.length;
+      var cw = W - padE - padD, ch = H - padT - padB;
+      function X(i) { return padE + (n < 2 ? cw : (i / (n - 1)) * cw); }
+      function Y(v) { return padT + (1 - (v - min) / (max - min)) * ch; }
+
+      var subiu = candles[n - 1].c >= candles[0].c;
+      var cor = subiu ? C.verde : C.vermelho;
+      cor = C.azul; // linha neutra: verde/vermelho ficam reservados para entradas/saídas
+
+      var defs = el("defs", null, svg);
+      var g = el("linearGradient", { id: u + "g", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      el("stop", { offset: "0%", "stop-color": cor, "stop-opacity": ".32" }, g);
+      el("stop", { offset: "100%", "stop-color": cor, "stop-opacity": "0" }, g);
+
+      // grade: 3 linhas de preço discretas com rótulo
+      [max - folga, (max + min) / 2, min + folga].forEach(function (v, k) {
+        var y = Y(v);
+        el("line", { x1: padE, x2: W - padD, y1: y, y2: y, stroke: C.grade, "stroke-width": 1, "stroke-dasharray": "2 5" }, svg);
+        var t = el("text", { x: padE + 2, y: y - 4, fill: C.fraco, "font-size": 10.5, stroke: C.fundo, "stroke-width": 3, "paint-order": "stroke", "stroke-linejoin": "round" }, svg);
+        t.textContent = preco(v);
+      });
+
+      var pts = candles.map(function (c, i) { return X(i).toFixed(1) + "," + Y(c.c).toFixed(1); });
+      var d = "M" + pts.join("L");
+      el("path", { d: d + "L" + X(n - 1).toFixed(1) + "," + (H - padB) + "L" + X(0).toFixed(1) + "," + (H - padB) + "Z", fill: "url(#" + u + "g)" }, svg);
+      el("path", { d: d, fill: "none", stroke: cor, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+
+      // retângulos ocupados (para rótulos não colidirem)
+      var ocupados = [];
+      function bate(r) {
+        for (var k = 0; k < ocupados.length; k++) {
+          var o2 = ocupados[k];
+          if (r.x < o2.x + o2.w && r.x + r.w > o2.x && r.y < o2.y + o2.h && r.y + r.h > o2.y) return true;
+        }
+        return false;
+      }
+      function ocupa(cx, cy, r) { ocupados.push({ x: cx - r, y: cy - r, w: 2 * r, h: 2 * r }); }
+
+      // hoje (reserva espaço do rótulo antes dos demais)
+      var hx = X(hojeIdx), hy = Y(candles[hojeIdx].c);
+
+      // traços e pontos
+      var camadaTraco = el("g", null, svg), camadaPonto = el("g", null, svg), camadaTexto = el("g", null, svg);
+      casos.forEach(function (c) {
+        var xe = X(c.i), ye = Y(c.e), xs = X(c.j), ys = Y(c.s);
+        el("line", { x1: xe, y1: ye, x2: xs, y2: ys, stroke: c.ret > 0 ? C.verde : C.vermelho, "stroke-width": 1.8, "stroke-opacity": ".9", "stroke-dasharray": "3 3" }, camadaTraco);
+        ocupa(xe, ye, 6); ocupa(xs, ys, 6);
+      });
+      casos.forEach(function (c) {
+        var xe = X(c.i), ye = Y(c.e), xs = X(c.j), ys = Y(c.s);
+        el("circle", { cx: xe, cy: ye, r: 4.6, fill: C.verde, stroke: C.fundo, "stroke-width": 1.8 }, camadaPonto);
+        el("circle", { cx: xs, cy: ys, r: 4.6, fill: C.vermelho, stroke: C.fundo, "stroke-width": 1.8 }, camadaPonto);
+      });
+
+      // marcador de hoje
+      var rotH = o.tf === "W" ? "esta semana" : "hoje";
+      var wH = 38, hH = 18;
+      var hxl = Math.min(Math.max(hx - wH / 2, 2), W - wH - 2);
+      var hyl = hy - 12 - hH; var abaixo = false;
+      if (hyl < 2) { hyl = hy + 12; abaixo = true; }
+      ocupados.push({ x: hxl, y: hyl, w: wH, h: hH }); ocupa(hx, hy, 9);
+      var anel = el("circle", { cx: hx, cy: hy, r: 6, fill: "none", stroke: C.texto, "stroke-width": 1.5, opacity: ".55" }, camadaPonto);
+      el("animate", { attributeName: "r", values: "6;12;6", dur: "2.4s", repeatCount: "indefinite" }, anel);
+      el("animate", { attributeName: "opacity", values: ".55;0;.55", dur: "2.4s", repeatCount: "indefinite" }, anel);
+      el("circle", { cx: hx, cy: hy, r: 5, fill: C.texto, stroke: cor, "stroke-width": 2.4 }, camadaPonto);
+      el("rect", { x: hxl, y: hyl, width: wH, height: hH, rx: 9, fill: C.texto }, camadaTexto);
+      var th = el("text", { x: hxl + wH / 2, y: hyl + 12.5, "text-anchor": "middle", fill: C.fundo, "font-size": 11, "font-weight": 700 }, camadaTexto);
+      th.textContent = rotH;
+
+      // resultados nos últimos 4 casos (mais recente primeiro; esconde o que colide)
+      var ult = casos.slice(-4).reverse();
+      ult.forEach(function (c) {
+        var xe = X(c.i), ye = Y(c.e), xs = X(c.j), ys = Y(c.s);
+        var txt = pct(c.ret);
+        var w = txt.length * 6.6 + 14, h = 18;
+        var mx = (xe + xs) / 2, my = (ye + ys) / 2;
+        var topo = Math.min(ye, ys), base = Math.max(ye, ys);
+        var cands = [
+          [xs, ys - 15], [xs, ys + 15],   // junto da saída (onde o resultado se confirma)
+          [mx, my],
+          [mx, topo - 14], [mx, base + 14],
+          [xe, ye - 15], [xe, ye + 15],
+          [xs, ys - 32], [xs, ys + 32], [mx, topo - 30], [mx, base + 30]
+        ];
+        for (var k = 0; k < cands.length; k++) {
+          var x = Math.min(Math.max(cands[k][0] - w / 2, 2), W - w - 2);
+          var y = Math.min(Math.max(cands[k][1] - h / 2, 2), H - padB - h - 2);
+          var r = { x: x, y: y, w: w, h: h };
+          if (bate(r)) continue;
+          ocupados.push(r);
+          var cc = c.ret > 0 ? C.verde : C.vermelho;
+          el("rect", { x: x, y: y, width: w, height: h, rx: 9, fill: C.fundo, "fill-opacity": ".92", stroke: cc, "stroke-opacity": ".85", "stroke-width": 1 }, camadaTexto);
+          var t = el("text", { x: x + w / 2, y: y + 12.6, "text-anchor": "middle", fill: cc, "font-size": 11.5, "font-weight": 700 }, camadaTexto);
+          t.textContent = txt;
+          break;
+        }
+      });
+
+      // datas discretas no eixo (início e fim)
+      function fd(s) { var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0].slice(2); }
+      var a = el("text", { x: padE, y: H - 5, fill: C.fraco, "font-size": 10.5 }, svg); a.textContent = fd(datas[0]);
+      var b = el("text", { x: W - padD, y: H - 5, fill: C.fraco, "font-size": 10.5, "text-anchor": "end" }, svg); b.textContent = fd(datas[n - 1]);
+
+      host.appendChild(svg);
+    }
+    var parar = observar(host, desenhar);
+    return { destruir: function () { parar(); limpar(host); host.removeAttribute("role"); host.removeAttribute("aria-label"); } };
+  }
+
+  /* ---------- velas (Lightweight Charts, sob demanda) ---------- */
+  var lwcPromessa = null;
+  function carregarLWC() {
+    if (window.LightweightCharts) return Promise.resolve(window.LightweightCharts);
+    if (lwcPromessa) return lwcPromessa;
+    lwcPromessa = new Promise(function (ok, erro) {
+      var s = document.createElement("script");
+      s.src = LWC_URL; s.async = true;
+      s.onload = function () { window.LightweightCharts ? ok(window.LightweightCharts) : erro(new Error("lwc")); };
+      s.onerror = function () { erro(new Error("lwc")); };
+      document.head.appendChild(s);
+    }).catch(function (e) { lwcPromessa = null; throw e; });
+    return lwcPromessa;
+  }
+  function indisponivel(host) {
+    limpar(host);
+    var d = document.createElement("div");
+    d.textContent = "Gráfico indisponível";
+    d.style.cssText = "display:flex;align-items:center;justify-content:center;height:100%;min-height:120px;color:" + C.fraco + ";font:500 14px " + FONTE;
+    host.appendChild(d);
+    return { destruir: function () { limpar(host); } };
+  }
+  function velas(host, o) {
+    o = o || {};
+    var candles = janela(o.candles || [], o.tf === "W" ? "W" : "D");
+    return carregarLWC().then(function (L) {
+      limpar(host);
+      var datas = candles.map(function (c) { return c.d; });
+      var res = resumoCasos(o.casos || []);
+      host.setAttribute("role", "img");
+      host.setAttribute("aria-label", "Gráfico de velas. " + ((o.casos || []).length ? (o.casos.length + " sinais anteriores, " + res.g + " com lucro.") : "Sem sinais anteriores."));
+      var chart = L.createChart(host, {
+        autoSize: true,
+        layout: { background: { type: "solid", color: "transparent" }, textColor: C.fraco, fontFamily: FONTE, fontSize: 11, attributionLogo: true },
+        grid: { vertLines: { visible: false }, horzLines: { color: C.grade } },
+        rightPriceScale: { borderVisible: false },
+        timeScale: { borderVisible: false, rightOffset: 3 },
+        crosshair: { mode: 1 },
+        handleScale: { mouseWheel: false },
+        localization: { locale: "pt-BR" }
+      });
+      var serie = chart.addSeries(L.CandlestickSeries, {
+        upColor: C.verde, downColor: C.vermelho, borderVisible: false,
+        wickUpColor: C.verde, wickDownColor: C.vermelho
+      });
+      serie.setData(candles.map(function (c) { return { time: c.d, open: c.o, high: c.h, low: c.l, close: c.c }; }));
+      var venda = o.lado === "venda", mk = [];
+      (o.casos || []).forEach(function (c) {
+        if (c.entradaData >= datas[0] && datas.indexOf(c.entradaData) >= 0)
+          mk.push({ time: c.entradaData, position: venda ? "aboveBar" : "belowBar", shape: "circle", color: C.verde, size: 1.4 });
+        if (c.saidaData >= datas[0] && datas.indexOf(c.saidaData) >= 0)
+          mk.push({ time: c.saidaData, position: venda ? "belowBar" : "aboveBar", shape: "circle", color: C.vermelho, size: 1.4 });
+      });
+      mk.sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
+      var marc = L.createSeriesMarkers(serie, mk);
+      var ini = Math.max(0, candles.length - (o.tf === "W" ? 104 : 120));
+      chart.timeScale().setVisibleLogicalRange({ from: ini, to: candles.length + 2 });
+      return {
+        destruir: function () {
+          try { if (marc && marc.detach) marc.detach(); } catch (e) {}
+          try { chart.remove(); } catch (e) {}
+          limpar(host); host.removeAttribute("role"); host.removeAttribute("aria-label");
+        }
+      };
+    }).catch(function () { return indisponivel(host); });
+  }
+
+  /* ---------- barras ---------- */
+  function barras(host, o) {
+    o = o || {};
+    var casos = o.casos || [];
+    var r = resumoCasos(casos), n = r.n;
+    var media = n ? casos.reduce(function (s, c) { return s + c.ret; }, 0) / n : 0;
+    host.setAttribute("role", "img");
+    host.setAttribute("aria-label", n
+      ? "Resultado de cada vez que o sinal apareceu: " + r.g + " de " + n + " com lucro, média " + pct(media) + "."
+      : "Nenhum sinal anterior.");
+
+    function desenhar(m) {
+      limpar(host);
+      var W = m.w, H = Math.max(m.h, 160);
+      var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", height: "100%", "aria-hidden": "true" });
+      svg.style.display = "block"; svg.style.fontFamily = FONTE;
+      if (!n) {
+        var t0 = el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", fill: C.fraco, "font-size": 14 }, svg);
+        t0.textContent = "Sem sinais anteriores"; host.appendChild(svg); return;
+      }
+      var topo = 52, base = 18, ex = 6;   // base: espaço para o rótulo da barra negativa mais funda
+      var t1 = el("text", { x: ex, y: 24, fill: C.texto, "font-size": 22, "font-weight": 700 }, svg);
+      t1.textContent = r.g + " de " + n;
+      var wTxt = String(r.g + " de " + n).length * 12.5;
+      var t2 = el("text", { x: ex + wTxt + 8, y: 24, fill: C.fraco, "font-size": 13 }, svg);
+      t2.textContent = "deram lucro";
+      var t3 = el("text", { x: W - ex, y: 24, "text-anchor": "end", fill: media >= 0 ? C.verde : C.vermelho, "font-size": 14, "font-weight": 600 }, svg);
+      t3.textContent = "média " + pct(media);
+      var t4 = el("text", { x: ex, y: 42, fill: C.fraco, "font-size": 11.5 }, svg);
+      t4.textContent = "Cada barra é uma vez que o sinal apareceu";
+
+      var area = H - topo - base - 0;
+      var mx = 0; casos.forEach(function (c) { mx = Math.max(mx, Math.abs(c.ret)); }); if (!mx) mx = 1;
+      var pos = casos.some(function (c) { return c.ret > 0; }), neg = casos.some(function (c) { return c.ret <= 0; });
+      var maxPos = 0, maxNeg = 0;
+      casos.forEach(function (c) { if (c.ret > 0) maxPos = Math.max(maxPos, c.ret); else maxNeg = Math.max(maxNeg, -c.ret); });
+      var tot = (maxPos + maxNeg) || 1;
+      var zero = topo + 14 + (area - 14) * (maxPos / tot);
+      var esc2 = (area - 14) / tot;
+      var cw = W - 2 * ex, passo = cw / n;
+      var bw = Math.max(1.5, Math.min(22, passo * 0.68));
+      var rotulos = passo >= 26;
+      el("line", { x1: ex, x2: W - ex, y1: zero, y2: zero, stroke: C.fraco, "stroke-opacity": ".45", "stroke-width": 1 }, svg);
+      casos.forEach(function (c, i) {
+        var h = Math.max(2, Math.abs(c.ret) * esc2), x = ex + passo * i + (passo - bw) / 2;
+        var y = c.ret > 0 ? zero - h : zero;
+        el("rect", { x: x, y: y, width: bw, height: h, rx: Math.min(2.5, bw / 2), fill: c.ret > 0 ? C.verde : C.vermelho }, svg);
+        if (rotulos) {
+          var tx = el("text", { x: x + bw / 2, y: c.ret > 0 ? y - 4 : y + h + 11, "text-anchor": "middle", fill: C.fraco, "font-size": 10 }, svg);
+          tx.textContent = (c.ret < 0 ? "−" : "") + nf(Math.abs(c.ret), 1);
+        }
+      });
+      host.appendChild(svg);
+    }
+    var parar = observar(host, desenhar);
+    return { destruir: function () { parar(); limpar(host); host.removeAttribute("role"); host.removeAttribute("aria-label"); } };
+  }
+
+  /* ---------- mini ---------- */
+  function mini(host, o) {
+    var cs = ((o && o.candles) || []).slice(-60);
+    host.setAttribute("role", "img");
+    var sobe = cs.length > 1 && cs[cs.length - 1].c >= cs[0].c;
+    host.setAttribute("aria-label", cs.length > 1 ? "Preço nos últimos pregões: " + (sobe ? "em alta" : "em queda") : "Sem dados");
+    var u = "vm" + (++uid);
+    function desenhar(m) {
+      limpar(host);
+      if (cs.length < 2) return;
+      var W = m.w, H = Math.max(m.h, 16), p = 3;
+      var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", height: "100%", "aria-hidden": "true" });
+      svg.style.display = "block";
+      var min = Infinity, max = -Infinity;
+      cs.forEach(function (c) { min = Math.min(min, c.c); max = Math.max(max, c.c); });
+      if (max === min) { max += 1; min -= 1; }
+      var cor = sobe ? C.verde : C.vermelho, n = cs.length;
+      function X(i) { return p + (i / (n - 1)) * (W - 2 * p); }
+      function Y(v) { return p + (1 - (v - min) / (max - min)) * (H - 2 * p); }
+      var d = "M" + cs.map(function (c, i) { return X(i).toFixed(1) + "," + Y(c.c).toFixed(1); }).join("L");
+      var defs = el("defs", null, svg);
+      var g = el("linearGradient", { id: u, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      el("stop", { offset: "0%", "stop-color": cor, "stop-opacity": ".28" }, g);
+      el("stop", { offset: "100%", "stop-color": cor, "stop-opacity": "0" }, g);
+      el("path", { d: d + "L" + X(n - 1) + "," + H + "L" + X(0) + "," + H + "Z", fill: "url(#" + u + ")" }, svg);
+      el("path", { d: d, fill: "none", stroke: cor, "stroke-width": 1.6, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      el("circle", { cx: X(n - 1), cy: Y(cs[n - 1].c), r: 2.4, fill: cor }, svg);
+      host.appendChild(svg);
+    }
+    var parar = observar(host, desenhar);
+    return { destruir: function () { parar(); limpar(host); host.removeAttribute("role"); host.removeAttribute("aria-label"); } };
+  }
+
+  window.V2Graficos = { linha: linha, velas: velas, barras: barras, mini: mini };
+})();
