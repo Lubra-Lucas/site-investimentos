@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1016">
+  <title>Carteira Terminal · ações em cartas</title>
+  <meta name="description" content="Ações que deram sinal hoje, uma carta por vez, com quantas vezes o mesmo sinal já deu certo.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%234c8dff'%3E%3Crect x='3' y='11' width='3.4' height='9' rx='1'/%3E%3Crect x='10.3' y='6' width='3.4' height='14' rx='1'/%3E%3Crect x='17.6' y='3' width='3.4' height='17' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/img/icone-180.png">
+  <link rel="preload" as="fetch" crossorigin href="../data/radar.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="v2.css">
+  <script defer src="../assets/js/medicao.js"></script>
+  <script defer src="js/dados.js"></script>
+  <script defer src="js/graficos.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topo">
+      <a class="marca" href="../index.html" aria-label="Carteira Terminal: página inicial">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3" y="11" width="3.4" height="9" rx="1"/><rect x="10.3" y="6" width="3.4" height="14" rx="1"/><rect x="17.6" y="3" width="3.4" height="17" rx="1"/></g></svg>
+        <span>Carteira</span>
+      </a>
+      <div class="seg" role="group" aria-label="Prazo" id="seg-tf">
+        <button data-tf="D" aria-pressed="true">Hoje</button>
+        <button data-tf="W" aria-pressed="false">Esta semana</button>
+      </div>
+      <button class="icone" id="btn-filtros" aria-label="Filtros" aria-haspopup="dialog" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <i class="ponto" id="filtro-ponto" hidden></i>
+      </button>
+    </header>
+
+    <main class="vistas">
+      <section class="vista" id="v-descobrir" aria-label="Descobrir">
+        <div class="velho" id="velho" role="status" hidden></div>
+        <div class="contador" id="contador" aria-hidden="true"></div>
+        <div class="palco" id="palco" tabindex="-1"><div class="carregando">Buscando os sinais de hoje…</div></div>
+        <div class="acoes" id="acoes" hidden>
+          <button class="b-voltar" id="btn-voltar" aria-label="Voltar a carta anterior" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12" transform="translate(0 -3)" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="b-nao" id="btn-nao" aria-label="Não">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          </button>
+          <button class="b-match" id="btn-match" aria-label="Match">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.3 3.5 5 6.9 5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.400 0 5.500 3.300 4.200 6.800C19.500 16.400 12 21 12 21z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <p class="dica-teclado" id="dica-teclado" hidden>← → decidir · ↑ ↓ fotos</p>
+      </section>
+
+      <section class="vista" id="v-minhas" aria-label="Minhas ações" hidden>
+        <div class="rolavel">
+          <h1 class="titulo">Minhas ações</h1>
+          <label class="busca">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span class="sr-only">Buscar empresa</span>
+            <input type="search" id="busca" placeholder="Buscar empresa (ex.: Petrobras)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" disabled>
+          </label>
+          <ul class="lista" id="lista-minhas"></ul>
+        </div>
+      </section>
+
+      <section class="vista" id="v-matches" aria-label="Matches" hidden>
+        <div class="rolavel">
+          <h1 class="titulo">Seus matches</h1>
+          <ul class="lista" id="lista-matches"></ul>
+        </div>
+      </section>
+    </main>
+
+    <p class="sr-only" id="anuncio" aria-live="polite"></p>
+
+    <footer class="rodape">
+      <a href="../painel.html">Versão completa</a><span aria-hidden="true">·</span><a href="../termos.html">Termos</a>
+    </footer>
+
+    <nav class="abas" aria-label="Seções">
+      <button data-aba="descobrir" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 9h6M9 13h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Descobrir</span>
+      </button>
+      <button data-aba="minhas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.500 2.600 5.300 5.800.8-4.200 4.100 1 5.800L12 16.800 6.800 19.500l1-5.800-4.200-4.100 5.800-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span>Minhas ações</span>
+      </button>
+      <button data-aba="matches">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.300-8.700-8.600C2.100 8.100 4 5 7.200 5c1.900 0 3.300 1 4.800 2.800C13.500 6 14.900 5 16.800 5 20 5 21.900 8.100 20.700 11.400 19 15.700 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span>Matches</span><i class="n" id="n-matches" hidden>0</i>
+      </button>
+    </nav>
+  </div>
+</body>
+</html>

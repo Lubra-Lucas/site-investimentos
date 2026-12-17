@@ -1,4 +1,6 @@
-# Versão simples (app.html)
+# Versão simples (app.html) — substituída pela versão 2
+
+> Desde 17/12/2026 `app.html` redireciona para `v2/` (ver `docs/v2.md`). O texto abaixo descreve a versão anterior, que serviu de base para a 2.
 
 A porta de entrada para quem não conhece o terminal, feita primeiro para o celular. Responde uma pergunta só: **o que deu sinal hoje e quantas vezes isso deu certo antes?**
 
