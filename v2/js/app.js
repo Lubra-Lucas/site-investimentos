@@ -179,7 +179,8 @@
           el("span", { class: "pc", "aria-label": `${acertoPct(i)} por cento` }, `${acertoPct(i)}%`)),
         el("div", { class: "legenda" }, `vezes deu certo${certoEm(i)}`),
         compra ? null : el("div", { class: "dica-venda" }, "Venda: ganha se o preço cair"),
-        el("div", { class: "media" }, "Média ", el("b", { class: i.medio >= 0 ? "alta" : "baixa" }, pct(i.medio)), " por vez, sem custos"))];
+        el("div", { class: "media" }, "Média ", el("b", { class: i.medio >= 0 ? "alta" : "baixa" }, pct(i.medio)), " por vez, sem custos")),
+      el("div", { class: "cmp" })];
     // no computador o resumo fica numa coluna própria (resumo-lado); no celular fica dentro da foto 1 (resumo-foto)
     const foto1 = el("div", { class: "foto", "data-foto": "0" },
       el("div", { class: "resumo resumo-foto" }, resumo()),
@@ -187,9 +188,14 @@
     const foto2 = el("div", { class: "foto foto-vezes", "data-foto": "1", hidden: true },
       el("div", { class: "legenda-foto" }, "Como foi cada vez"),
       el("div", { class: "barras-caixa" }),
+      el("p", { class: "reais", hidden: true }),
       el("div", { class: "replay-caixa", "data-sem-arrastar": "" }),
       el("div", { class: "replay-linha" },
         el("p", { class: "replay-txt", "aria-live": "polite" }),
+        el("div", { class: "replay-tipo", role: "group", "aria-label": "Tipo de gráfico", "data-sem-arrastar": "", hidden: true,
+          onpointerdown: (ev) => ev.stopPropagation(), onclick: (ev) => ev.stopPropagation() },
+          ...["linha", "velas"].map((t) => el("button", { class: "tipo-btn", "data-tipo": t, type: "button", "aria-pressed": String(tipoReplay() === t),
+            onclick: (ev) => { ev.stopPropagation(); gravarTipo(t); c.querySelectorAll(".tipo-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tipo === t))); if (c._d?.casos?.length) iniciarReplay(c); } }, t === "linha" ? "Linha" : "Velas"))),
         el("button", { class: "ver-de-novo", hidden: true, onclick: (ev) => { ev.stopPropagation(); c._replay?.repetir?.(); } }, "↻ ver de novo")));
     const foto3 = el("div", { class: "foto", "data-foto": "2", hidden: true },
       el("div", { class: "legenda-foto" }, i.tf === "W" ? "Preço semana a semana" : "Preço dia a dia",
@@ -202,6 +208,7 @@
     if (topo) c.append(el("div", { class: "carimbo match", "aria-hidden": "true" }, "MATCH"), el("div", { class: "carimbo nao", "aria-hidden": "true" }, "NÃO"));
     c._item = i;
     cartasVivas.add(c);
+    comparar(c);
     if (ativa) {
       c._dados = dadosCarta(i);
       requestAnimationFrame(() => montarFoto(c, 0));
@@ -209,6 +216,22 @@
       if (topo) setTimeout(() => { if (!c._morta) sobreDados(c); }, 1800);
     }
     return c;
+  }
+
+  /** Foto 1: "com este sinal X%" contra "num dia qualquer Y%". Só aparece quando os dados chegam; a altura já está reservada. */
+  function comparar(c) {
+    const i = c._item;
+    Promise.resolve().then(() => V2Dados.diaQualquer(i.ticker, i.tf, i.lado)).catch(() => null).then((r) => {
+      if (c._morta || !r || r.acerto == null || !r.n || !i.n) return;
+      const com = acertoPct(i), qq = Math.round(r.acerto), parecido = Math.abs(com - qq) < 5;
+      const barra = (rot, v, cls) => el("div", { class: `cmp-l ${cls}` }, el("span", { class: "cmp-r" }, rot),
+        el("span", { class: "cmp-b", "aria-hidden": "true" }, el("i", { style: `width:${Math.max(2, Math.min(100, v))}%` })), el("b", {}, `${v}%`));
+      c.querySelectorAll(".cmp").forEach((n) => {
+        n.replaceChildren(barra("Com este sinal", com, "com"), barra("Num dia qualquer", qq, "qq"),
+          ...(parecido ? [el("div", { class: "cmp-n" }, "parecido com um dia qualquer")] : []));
+        n.classList.add("on");
+      });
+    });
   }
 
   /** Dados da foto 4 (setups do ativo e texto da empresa); só pedidos quando a foto abre ou na pré-carga do topo. */
@@ -250,6 +273,8 @@
 
   // ---- foto 2: barras clicáveis + replay do caso escolhido
 
+  const tipoReplay = () => { try { return localStorage.getItem("v2-replay-tipo") === "velas" ? "velas" : "linha"; } catch { return "linha"; } };
+  const gravarTipo = (t) => { try { localStorage.setItem("v2-replay-tipo", t); } catch { /* ignora */ } };
   async function montarVezes(c) {
     const foto = c.querySelector('.foto[data-foto="1"]');
     const bcx = foto.querySelector(".barras-caixa"), rcx = foto.querySelector(".replay-caixa");
@@ -274,6 +299,10 @@
       };
       c._escolher = escolher;
       desenharBarras(c);
+      const rr = V2Dados.reais(d.casos, 1000), moeda = (v) => "R$ " + Math.round(v).toLocaleString("pt-BR");
+      const pr = foto.querySelector(".reais");
+      if (rr.n > 0 && pr) { pr.hidden = false; pr.replaceChildren("R$ 1.000 em cada vez → em média ", el("b", {}, moeda(rr.media)),
+        ` · pior ${moeda(rr.pior)} · melhor ${moeda(rr.melhor)} · sem custos`.replace(/R\$ /g, "R$\u00a0")); }
     } else if (!c._d?.casos?.length || c._d.casosErro) return;
     if (!c._replay) iniciarReplay(c);
   }
@@ -300,9 +329,9 @@
     rcx.classList.remove("vazio"); rcx.replaceChildren();
     const caso = d.casos[c._sel], m = moedaDe(i);
     txt.textContent = `${i.tf === "W" ? "Sinal da semana de" : "Sinal de"} ${dataLonga(caso.sinal)} · entrada ${precoTxt(caso.entrada, m)} → saída ${precoTxt(caso.saida, m)}`;
-    btn.hidden = false;
+    btn.hidden = false; foto.querySelector(".replay-tipo").hidden = false;
     try {
-      const g = await V2Graficos.replay(rcx, { candles: d.candles, caso, lado: i.lado, tf: i.tf, moeda: m });
+      const g = await V2Graficos.replay(rcx, { candles: d.candles, caso, lado: i.lado, tf: i.tf, moeda: m, tipo: tipoReplay() });
       if (c._morta || eu !== c._tokenReplay || c._foto !== 1) { g?.destruir?.(); return; }
       if (g) { c._replay = g; c._graficos.push(g); }
     } catch { if (eu === c._tokenReplay) { btn.hidden = true; falha(rcx, "Não deu para mostrar esta vez"); } }
@@ -443,7 +472,7 @@
         : restantes ? `Estas eram as ${total} melhores.` : `Eram ${total} cartas.`),
       fora ? el("p", {}, `Mais ${fora} deram sinal, mas com pouco histórico.`) : null,
       el("div", { class: "botoes" },
-        nM ? el("button", { class: "botao primario", onclick: () => irPara("matches") }, `Ver meus matches (${nM})`) : null,
+        nM ? el("button", { class: "botao primario", onclick: () => irPara("matches") }, `Ver acompanhando (${nM})`) : null,
         restantes ? el("button", { class: "botao", onclick: () => { verTodos = true; desenhar(); } }, `Ver mais ${restantes}`) : null,
         pulados.length ? el("button", { class: "botao", onclick: () => { pulados.forEach((i) => delete E.decisoes[chaveDecisao(i)]); gravarE(); desenhar(); } },
           `Rever as ${pulados.length} que você pulou`) : null,
@@ -464,7 +493,7 @@
       E.matches.unshift({ ticker: i.ticker, tf: i.tf, lado: i.lado, data: i.data, setup: i.setup, ganhos: i.ganhos, n: i.n,
         medio: i.medio, preco: i.preco ?? precoDe(a), em: new Date().toISOString() });
       E.matches = E.matches.slice(0, 200);
-      if (!guardar.ler("v2-dica-match", false)) { guardar.gravar("v2-dica-match", true); aviso("Match! Guardado em Matches."); }
+      if (!guardar.ler("v2-dica-match", false)) { guardar.gravar("v2-dica-match", true); aviso("Match! Veja em Acompanhando."); }
     }
     // decisões de mais de 30 dias não precisam ficar guardadas
     const corte = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
@@ -771,28 +800,56 @@
 
   // ------------------------------------------------------------- Matches
 
-  function renderMatches() {
-    const ul = $("lista-matches");
-    ul.replaceChildren();
+  function andamentoTxt(m, r) {
+    const falta = r.prazo - r.passados;
+    const un = m.tf === "W" ? ["semana", "semanas"] : ["pregão", "pregões"];
+    return `${pct(r.ret).replace("-", "−")} até agora · ${falta === 1 ? `falta 1 ${un[0]}` : `faltam ${falta} ${un[1]}`}`;
+  }
+  let seqMatches = 0;
+  async function renderMatches() {
+    const ul = $("lista-matches"), topo = $("placar-matches");
+    const meu = ++seqMatches;
+    ul.replaceChildren(); topo.hidden = true;
     if (estadoDados !== "ok") { ul.append(el("li", { class: "vazio-lista" }, estadoDados === "erro" ? blocoErro() : "Carregando…")); return; }
     if (!E.matches.length) {
       ul.append(el("li", { class: "vazio-lista" }, el("span", { class: "grande", "aria-hidden": "true" }, "♡"),
         "Nada por aqui ainda. Arraste uma carta para a direita ou toque em ♥ para dar match."));
       return;
     }
-    for (const m of E.matches) {
+    const lista = await Promise.all(E.matches.map(async (m) => {
+      let r; try { r = await V2Dados.acompanhar({ ticker: m.ticker, tf: m.tf, lado: m.lado, data: m.data }); } catch { r = { estado: "indisponivel" }; }
+      return { m, r };
+    }));
+    if (meu !== seqMatches || aba !== "matches") return;
+    const maisNovo = (x, y) => ((x.m.em ?? "") < (y.m.em ?? "") ? 1 : -1);
+    const vivos = lista.filter((x) => x.r.estado === "andamento" || x.r.estado === "aguardando").sort(maisNovo);
+    const fim = lista.filter((x) => x.r.estado === "terminou").sort(maisNovo);
+    const outros = lista.filter((x) => x.r.estado === "indisponivel");
+    const rets = fim.map((x) => x.r.ret), certos = rets.filter((v) => v > 0).length;
+    const media = rets.length ? rets.reduce((a, b) => a + b, 0) / rets.length : 0;
+    topo.hidden = false;
+    topo.replaceChildren(fim.length
+      ? el("p", {}, "Seus matches: ", el("b", {}, `${certos} de ${fim.length} deram certo`), " · média ", el("b", { class: media >= 0 ? "alta" : "baixa" }, pct(media).replace("-", "−")))
+      : el("p", {}, "Seus matches aparecem aqui com o resultado depois de 10 pregões."));
+    for (const { m, r } of [...vivos, ...fim, ...outros]) {
       const a = V2Dados.ativo?.(m.ticker) ?? { ticker: m.ticker, rotulo: m.ticker, nome: "" };
-      const agora = precoDe(a);
-      let desde = agora && m.preco ? (agora / m.preco - 1) * 100 : null;
-      if (desde != null && m.lado === "venda") desde = -desde;
+      let status, barra = null;
+      if (r.estado === "aguardando") status = el("div", { class: "sub livre st" }, "Entra no próximo pregão");
+      else if (r.estado === "andamento") {
+        status = el("div", { class: `sub livre st ${r.ret >= 0 ? "alta" : "baixa"}` }, andamentoTxt(m, r));
+        barra = el("div", { class: "prog", role: "progressbar", "aria-label": m.tf === "W" ? "Semanas passadas" : "Pregões passados", "aria-valuemin": "0", "aria-valuemax": String(r.prazo), "aria-valuenow": String(r.passados) }, el("i", { style: `width:${Math.round(r.passados / r.prazo * 100)}%` }));
+      } else if (r.estado === "terminou") {
+        const ok = r.ret > 0;
+        status = el("div", { class: `sub livre st ${ok ? "alta" : "baixa"}` }, `${ok ? "✓" : "✗"} terminou ${pct(r.ret).replace("-", "−")}`);
+      } else status = el("div", { class: "sub livre st" }, "sem dados agora");
       ul.append(el("li", {},
         el("button", { class: "linha", onclick: () => abrirAtivo(m.ticker, { lado: m.lado, tf: m.tf }), "aria-label": `Abrir ${nomeExibicao(a)}, ${rot(a)}` },
           logo(m.ticker, rot(a), 44),
           el("div", { class: "meio" },
             el("b", { class: "sigla" }, nomeExibicao(a)),
-            el("div", { class: "sub" }, rot(a)),
-            el("div", { class: "sub livre" }, `${m.lado === "compra" ? "Compra" : "Venda"} · deu certo ${m.ganhos} de ${m.n}${m.tf === "W" ? " em 8 semanas" : ""}`)),
-          el("div", { class: "dir" }, desde == null ? null : [el("b", { class: desde >= 0 ? "alta" : "baixa" }, pct(desde)), el("div", { class: "sub" }, `desde o match${m.em ? ` (${dataCurta(dataLocal(m.em))})` : ""}`)])),
+            el("div", { class: "sub livre" }, `${rot(a)} · ${m.lado === "compra" ? "Compra" : "Venda"}${m.em ? ` · desde o match (${dataCurta(dataLocal(m.em))})` : ""}`),
+            status, barra),
+          ),
         el("button", { class: "btn-mini", "aria-label": `Remover ${rot(a)}`, onclick: () => {
           const idx = E.matches.indexOf(m);
           E.matches = E.matches.filter((x) => x !== m); gravarE(); contarMatches(); renderMatches();

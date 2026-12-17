@@ -107,12 +107,16 @@ button { cursor: pointer; }
 .grafico > * { pointer-events: none; }
 
 /* foto 2: barras clicáveis + replay arrastável */
-.barras-caixa { flex: none; height: 118px; position: relative; margin-top: 4px; pointer-events: auto; touch-action: manipulation; }
+.barras-caixa { flex: none; height: 104px; position: relative; margin-top: 4px; pointer-events: auto; touch-action: manipulation; }
 .replay-caixa { flex: 1; min-height: 110px; position: relative; margin-top: 6px; pointer-events: auto; touch-action: none; cursor: grab; border-radius: 12px; }
 .replay-caixa.vazio { display: grid; place-items: center; color: var(--fraco); font-size: 13px; cursor: default; }
-.replay-linha { flex: none; display: flex; align-items: center; gap: 8px; margin-top: 4px; min-height: 44px; }
-.replay-txt { flex: 1; margin: 0; font-size: 13px; line-height: 1.35; color: var(--texto); font-variant-numeric: tabular-nums; }
+.replay-linha { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 8px; margin-top: 2px; min-height: 44px; }
+.replay-txt { flex: 1 1 100%; margin: 0; font-size: 12.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--texto); font-variant-numeric: tabular-nums; }
 .ver-de-novo { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borda); background: var(--painel-2); font-weight: 700; font-size: 13.5px; }
+.replay-tipo { flex: none; display: inline-flex; border: 1px solid var(--borda); border-radius: 999px; background: var(--painel-2); padding: 2px; }
+.replay-tipo[hidden] { display: none; }
+.tipo-btn { min-height: 44px; min-width: 56px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--fraco); font-weight: 700; font-size: 13px; cursor: pointer; }
+.tipo-btn[aria-pressed="true"] { background: var(--borda); color: var(--texto); }
 .ver-de-novo:hover { background: var(--borda); }
 
 /* foto 4: sobre a empresa */
@@ -358,6 +362,10 @@ button { cursor: pointer; }
   .carta:not(.folha) .destaque .grande { font-size: clamp(72px, 7vw, 104px); }
 }
 
+/* celular: o texto da vez fica só para leitores de tela (as etiquetas do gráfico já dizem entrada e saída) */
+@media (max-width: 899px) {
+  .replay-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; flex: none; }
+}
 /* celulares baixos (ex.: 375x667): a foto 2 precisa caber inteira */
 @media (max-height: 720px) and (max-width: 899px) {
   .barras-caixa { height: 80px; }
@@ -366,3 +374,36 @@ button { cursor: pointer; }
   .replay-caixa { min-height: 70px; margin-top: 2px; }
   .replay-txt { font-size: 12.5px; }
 }
+
+/* fase 3 */
+.cmp { min-height: 50px; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; flex: none; opacity: 0; transition: opacity .25s; }
+.cmp.on { opacity: 1; }
+.cmp-l { display: grid; grid-template-columns: 118px 1fr 40px; align-items: center; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.cmp-b { height: 8px; border-radius: 4px; background: var(--painel-2); overflow: hidden; display: block; }
+.cmp-b i { display: block; height: 100%; border-radius: 4px; }
+.cmp-l.com .cmp-b i { background: var(--alta); } .cmp-l.com b { color: var(--alta); }
+.cmp-l.qq .cmp-b i { background: #8a93a3; } .cmp-l.qq b { color: var(--fraco); }
+.cmp-l b { text-align: right; }
+.cmp-n { font-size: 12.5px; color: var(--fraco); }
+.reais { flex: none; margin: 4px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--fraco); font-variant-numeric: tabular-nums; }
+.reais b { color: var(--texto); }
+.reais[hidden] { display: none; }
+@media (max-height: 620px) { .cmp { min-height: 0; margin-top: 4px; } .cmp-l { font-size: 12px; } }
+@media (min-width: 900px) { .carta:not(.folha) .cmp { margin-top: 18px; max-width: 420px; } .carta:not(.folha) .cmp-l { font-size: 15px; grid-template-columns: 150px 1fr 48px; } .carta:not(.folha) .cmp-b { height: 10px; } .reais { font-size: 14px; } }
+.placar { margin: 4px 0 8px; padding: 12px 14px; border-radius: 14px; background: var(--painel); border: 1px solid var(--borda); font-size: 14.5px; line-height: 1.4; }
+.placar p { margin: 0; color: var(--texto); }
+.placar .alta, .linha .alta { color: var(--alta); } .placar .baixa, .linha .baixa { color: var(--baixa); }
+.linha .st { font-weight: 600; margin-top: 3px; }
+.prog { height: 5px; border-radius: 3px; background: var(--painel-2); margin-top: 6px; overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--acento); border-radius: 3px; }
+@media (max-height: 720px) and (max-width: 899px) {
+  .reais { font-size: 11.5px; line-height: 1.25; margin-top: 2px; }
+  .barras-caixa { height: 70px; }
+  .foto-vezes .legenda-foto { font-size: 15px; }
+}
+@media (max-height: 720px) and (max-width: 899px) {
+  .destaque .media { display: none; }
+  .cmp { min-height: 44px; margin-top: 6px; gap: 4px; }
+  .barras-caixa { height: 60px; }
+}
+@media (max-height: 720px) and (max-width: 899px) { .foto-vezes .legenda-foto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
