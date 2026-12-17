@@ -67,8 +67,12 @@ button { cursor: pointer; }
 
 .cab { display: flex; align-items: center; gap: 12px; flex: none; min-height: 48px; }
 .cab .quem { flex: 1; min-width: 0; }
-.cab h2 { margin: 0; font-size: 26px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; }
-.cab .nome { color: var(--fraco); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.cab h2 { margin: 0; font-size: 25px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; color: #fff; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.sigla-chip { display: inline-block; margin-top: 5px; padding: 2px 9px; border-radius: 999px; background: var(--painel-2); border: 1px solid var(--borda);
+  color: var(--fraco); font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 1.5; }
+.resumo-lado { display: none; }
+.resumo-foto { display: flex; flex-direction: column; flex: none; }
 .cab .info { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--borda); background: var(--painel-2); display: grid; place-items: center; flex: none; font-weight: 800; font-size: 17px; font-family: Georgia, serif; font-style: italic; color: var(--fraco); }
 
 .logo { --s: 44px; width: var(--s); height: var(--s); border-radius: 50%; flex: none; position: relative; overflow: hidden;
@@ -140,7 +144,7 @@ button { cursor: pointer; }
 .lista li { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--borda); }
 .linha { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 0; border: 0; background: none; text-align: left; min-height: 64px; }
 .linha .meio { flex: 1; min-width: 0; }
-.linha b.sigla { font-size: 16px; font-weight: 800; }
+.linha b.sigla { font-size: 16px; font-weight: 800; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 1.2; }
 .linha .sub { font-size: 12.5px; color: var(--fraco); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 .linha .dir { text-align: right; font-variant-numeric: tabular-nums; flex: none; }
 .linha .dir b { font-size: 17px; }
@@ -211,7 +215,7 @@ button { cursor: pointer; }
 @media (max-width: 360px) { .linha .mini { display: none; } .chip { font-size: 12.5px; padding: 6px 10px; } .carta { padding-left: 12px; padding-right: 12px; } }
 @media (max-height: 620px) { .grafico { min-height: 60px; } .destaque .grande { font-size: 34px; } .destaque .grande small { font-size: 20px; } .destaque .media { display: none; } .carta { padding-top: 16px; } .fotos { margin-top: 6px; } }
 @media (max-height: 700px) {
-  .cab h2 { font-size: 22px; }
+  .cab h2 { font-size: 21px; }
   .destaque .grande { font-size: 40px; }
   .destaque { margin-top: 6px; }
   .b-nao, .b-match { width: 60px; height: 60px; }
@@ -220,3 +224,95 @@ button { cursor: pointer; }
   .toast { bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+
+/* ===== computador: o painel ocupa a tela ===== */
+@media (min-width: 900px) {
+  .app { max-width: 1280px; padding-inline: 24px; border-inline: 0; }
+  .topo { height: 64px; padding: 10px 0; }
+  .marca { font-size: 19px; }
+  .seg { max-width: 260px; flex: none; margin-left: auto; }
+  /* abas viram uma barra no topo, no centro */
+  .abas { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); margin: 0; padding: 0; border: 1px solid var(--borda);
+    border-radius: 999px; background: var(--painel); display: flex; gap: 2px; z-index: 5; }
+  .abas button { flex-direction: row; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
+  .abas svg { width: 20px; height: 20px; }
+  .abas button[aria-current="page"] { background: var(--painel-2); }
+  .abas .n { position: static; }
+  .topo.sem-filtro .icone { display: none; }
+  .topo.sem-filtro .seg { margin-left: auto; }
+
+  .contador { position: absolute; left: 0; bottom: 44px; padding: 0; z-index: 4; }
+  .contador:empty { display: none; }
+  .velho { margin: 0 0 8px; }
+  .acoes { gap: 36px; padding: 14px 0 12px; }
+  .b-nao, .b-match { width: 72px; height: 72px; }
+  .b-voltar { width: 52px; height: 52px; }
+  .acoes button { transition: background .15s, transform .1s; }
+  .acoes button:hover:not(:disabled) { background: var(--painel-2); }
+  .rodape { position: absolute; right: 0; bottom: 8px; z-index: 2; }
+  .dica-teclado, .dica-teclado[hidden] { position: absolute; left: 0; bottom: 22px; }
+  .vista#v-descobrir { padding-bottom: 0; }
+
+  /* carta em duas colunas */
+  .pilha { max-width: 1280px; }
+  .carta:not(.folha) { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 36px;
+    padding: 36px 28px 24px; border-radius: 28px; cursor: grab; }
+  .carta:not(.folha).arrastando { cursor: grabbing; }
+  .carta:not(.folha) .barrinhas { top: 14px; left: 444px; right: 28px; }
+  .carta:not(.folha) .barrinhas i { height: 5px; }
+  .carta:not(.folha) .cab { grid-column: 1; grid-row: 1; align-items: flex-start; gap: 16px; }
+  .carta:not(.folha) .cab .logo { --s: 64px !important; }
+  .carta:not(.folha) .cab h2 { font-size: clamp(30px, 3.2vw, 42px); line-height: 1.05; }
+  .carta:not(.folha) .sigla-chip { font-size: 14px; padding: 3px 12px; margin-top: 8px; }
+  .carta:not(.folha) .resumo-lado { display: flex; flex-direction: column; grid-column: 1; grid-row: 2; align-self: center; padding: 8px 0; }
+  .carta:not(.folha) .resumo-foto { display: none; }
+  .carta:not(.folha) .resumo .chip { font-size: 15px; padding: 8px 14px; }
+  .carta:not(.folha) .destaque { margin-top: 22px; }
+  .carta:not(.folha) .destaque .grande { font-size: clamp(64px, 6.4vw, 92px); }
+  .carta:not(.folha) .destaque .grande small { font-size: clamp(28px, 2.8vw, 38px); }
+  .carta:not(.folha) .destaque .grande .pc { font-size: 20px; }
+  .carta:not(.folha) .destaque .legenda { font-size: 19px; margin-top: 6px; }
+  .carta:not(.folha) .destaque .media { font-size: 15px; margin-top: 10px; display: block; }
+  .carta:not(.folha) .destaque .dica-venda { font-size: 15px; }
+  .carta:not(.folha) .aviso-carta { grid-column: 1; grid-row: 3; text-align: left; font-size: 12.5px; margin: 8px 0 0; }
+  .carta:not(.folha) .fotos { grid-column: 2; grid-row: 1 / 4; margin-top: 14px; border-radius: 16px; }
+  .carta:not(.folha) .info { position: absolute; left: 0; }
+  .carta:not(.folha) .cab { position: relative; padding-right: 56px; }
+  .carta:not(.folha) .cab .info { left: auto; right: 0; top: 0; }
+  .carta:not(.folha) .foto { padding-top: 4px; }
+  .carta:not(.folha) .legenda-foto { font-size: 20px; margin: 4px 0 6px; }
+  .carta:not(.folha) .legenda-foto span { font-size: 15px; }
+  .carta:not(.folha) .grafico { min-height: 200px; margin-top: 8px; }
+  .carta:not(.folha) .carimbo { top: 52px; font-size: 40px; }
+  .carta:not(.folha) .carimbo.match { left: 28px; }
+  .carta:not(.folha) .carimbo.nao { right: 28px; }
+
+  /* listas centralizadas */
+  .rolavel { padding-inline: max(0px, calc((100% - 820px) / 2)); }
+  .titulo { font-size: 28px; margin-top: 14px; }
+  .lista li:hover { background: rgba(255,255,255,.025); }
+  .linha { padding: 12px 8px; min-height: 72px; }
+  .linha .mini { width: 96px; height: 40px; }
+  .linha b.sigla { font-size: 18px; }
+  .linha .sub { font-size: 13.5px; }
+
+  /* folhas centralizadas */
+  .folha-corpo { inset: 0; margin: auto; height: fit-content; width: min(560px, calc(100% - 48px)); max-width: 560px; max-height: 90dvh;
+    border-radius: 24px; padding: 18px 20px 22px; border: 1px solid var(--borda); }
+  .toast { bottom: 28px; }
+}
+@media (min-width: 900px) and (max-height: 800px) {
+  .carta:not(.folha) { padding: 28px 24px 18px; }
+  .carta:not(.folha) .barrinhas { top: 12px; left: 440px; right: 24px; }
+  .carta:not(.folha) .destaque { margin-top: 12px; }
+  .carta:not(.folha) .destaque .grande { font-size: clamp(54px, 5.4vw, 72px); }
+  .carta:not(.folha) .destaque .legenda { font-size: 17px; }
+  .acoes { padding: 10px 0 8px; gap: 30px; }
+  .b-nao, .b-match { width: 64px; height: 64px; }
+  .b-voltar { width: 48px; height: 48px; }
+  .carta:not(.folha) .cab .logo { --s: 56px !important; }
+}
+@media (min-width: 900px) and (min-height: 1000px) {
+  .carta:not(.folha) .destaque .grande { font-size: clamp(72px, 7vw, 104px); }
+}

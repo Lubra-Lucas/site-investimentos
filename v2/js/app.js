@@ -59,6 +59,18 @@
   }
   function tirarAviso() { clearTimeout(_aviso); const t = document.querySelector(".toast"); if (t) t.hidden = true; }
   const rot = (o) => o.rotulo ?? o.ticker;
+  /** Nomes completos de criptos que o radar traz só com a sigla. */
+  const NOMES_SIGLA = { ZEC: "Zcash", XRP: "XRP (Ripple)", QNT: "Quant", WLD: "Worldcoin", TIA: "Celestia", ENA: "Ethena", CRV: "Curve", STRK: "Starknet", DOOD: "Doodles" };
+  const SUFIXO_NOME = /\s+(?:ON|PN[AB]?|UNT|UNIT|Unit|ADS|ADR|Spon[a-z]+red|S\.?\s?A\.?|S\/A|SA)(?:\s+(?:NM|N[12]|EJ|ED))?\s*$/;
+  /** Nome para mostrar: sem " ON", " PN", " UNT", " S.A."; criptos com nome completo. */
+  function nomeExibicao(a) {
+    const r = String(rot(a) ?? "");
+    let n = String(a.nome ?? "").trim();
+    if (!n || n.toLowerCase() === r.toLowerCase()) return NOMES_SIGLA[r.toUpperCase()] ?? (n || r);
+    for (let k = 0; k < 4 && SUFIXO_NOME.test(n); k++) n = n.replace(SUFIXO_NOME, "").replace(/[,\s]+$/, "");
+    n = n.replace(/\s+S\.A\.?(?=\s)/g, "");
+    return n || r;
+  }
   /** Frases em palavras: quanto tempo depois e o que "deu certo" significa. */
   const prazoTxt = (i) => (i.tf === "W" ? "8 semanas" : i.mercado === "CRIPTO" ? "10 dias" : "10 pregões");
   /** Data de hoje (AAAA-MM-DD) no fuso de São Paulo. */
@@ -144,23 +156,25 @@
     const c = el("article", {
       class: `carta ${compra ? "compra" : "venda"}${folha ? " folha" : ""}`,
       "data-tk": i.ticker, "aria-hidden": topo || folha ? null : "true",
-      "aria-label": `${rot(i)}, ${i.nome}`,
+      "aria-label": `${nomeExibicao(i)}, ${rot(i)}`,
     });
     c._graficos = []; c._grupo = grupo; c._foto = 0; c._feitas = [false, false, false];
     const barrinhas = el("div", { class: "barrinhas", "aria-hidden": "true" }, [0, 1, 2].map((k) => el("i", { class: k === 0 ? "on" : "" })));
-    const info = el("button", { class: "info", "aria-label": `Entenda o sinal de ${rot(i)}`, onclick: (ev) => { ev.stopPropagation(); abrirInfo(i); } }, "i");
+    const info = el("button", { class: "info", "aria-label": `Entenda o sinal de ${nomeExibicao(i)}`, onclick: (ev) => { ev.stopPropagation(); abrirInfo(i); } }, "i");
     const cab = el("div", { class: "cab" }, logo(i.ticker, rot(i), 48),
-      el("div", { class: "quem" }, el("h2", {}, rot(i)), el("div", { class: "nome" }, i.nome)), info);
+      el("div", { class: "quem" }, el("h2", { class: "nome-emp" }, nomeExibicao(i)), el("span", { class: "sigla-chip" }, rot(i))), info);
 
-    const seta = svg(compra ? "M3 17 9 9l4 5 8-9" : "M3 7l6 8 4-5 8 9", { fill: "none", stroke: "currentColor", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" });
-    const foto1 = el("div", { class: "foto", "data-foto": "0" },
-      el("span", { class: `chip ${i.lado}` }, seta, `Sinal de ${compra ? "compra" : "venda"} ${quando(i)}`),
+    const resumo = () => [
+      el("span", { class: `chip ${i.lado}` }, svg(compra ? "M3 17 9 9l4 5 8-9" : "M3 7l6 8 4-5 8 9", { fill: "none", stroke: "currentColor", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" }), `Sinal de ${compra ? "compra" : "venda"} ${quando(i)}`),
       el("div", { class: "destaque" },
         el("div", { class: `grande${acertoPct(i) >= 60 ? " bom" : ""}` }, `${i.ganhos}`, el("small", {}, ` de ${i.n}`),
           el("span", { class: "pc", "aria-label": `${acertoPct(i)} por cento` }, `${acertoPct(i)}%`)),
         el("div", { class: "legenda" }, `vezes deu certo${certoEm(i)}`),
         compra ? null : el("div", { class: "dica-venda" }, "Venda: ganha se o preço cair"),
-        el("div", { class: "media" }, "Média ", el("b", { class: i.medio >= 0 ? "alta" : "baixa" }, pct(i.medio)), " por vez, sem custos")),
+        el("div", { class: "media" }, "Média ", el("b", { class: i.medio >= 0 ? "alta" : "baixa" }, pct(i.medio)), " por vez, sem custos"))];
+    // no computador o resumo fica numa coluna própria (resumo-lado); no celular fica dentro da foto 1 (resumo-foto)
+    const foto1 = el("div", { class: "foto", "data-foto": "0" },
+      el("div", { class: "resumo resumo-foto" }, resumo()),
       el("div", { class: "grafico" }));
     const foto2 = el("div", { class: "foto", "data-foto": "1", hidden: true },
       el("div", { class: "legenda-foto" }, "Preço dia a dia".replace("dia a dia", i.tf === "W" ? "semana a semana" : "dia a dia"),
@@ -171,7 +185,7 @@
         el("span", {}, "Verde deu lucro, vermelha prejuízo.")),
       el("div", { class: "grafico" }));
     const fotos = el("div", { class: "fotos" }, foto1, foto2, foto3);
-    c.append(barrinhas, cab, fotos, el("p", { class: "aviso-carta" }, "Histórico não é garantia. Não é recomendação."));
+    c.append(barrinhas, cab, el("div", { class: "resumo resumo-lado", "aria-hidden": "true" }, resumo()), fotos, el("p", { class: "aviso-carta" }, "Histórico não é garantia. Não é recomendação."));
     if (topo) c.append(el("div", { class: "carimbo match", "aria-hidden": "true" }, "MATCH"), el("div", { class: "carimbo nao", "aria-hidden": "true" }, "NÃO"));
     c._item = i;
     cartasVivas.add(c);
@@ -219,11 +233,11 @@
 
   /** Carta sem sinal (aberta a partir de "Minhas ações"): só o preço, em velas. */
   function cartaSemSinal(a, tf) {
-    const c = el("article", { class: "carta folha", "aria-label": `${rot(a)}, ${a.nome}` });
+    const c = el("article", { class: "carta folha", "aria-label": `${nomeExibicao(a)}, ${rot(a)}` });
     c._graficos = []; c._grupo = "folha"; c._feitas = [false, false, false]; c._foto = 0;
     c._item = { ticker: a.ticker, tf, lado: "compra", data: "" };
     c.append(el("div", { class: "cab" }, logo(a.ticker, rot(a), 48),
-        el("div", { class: "quem" }, el("h2", {}, rot(a)), el("div", { class: "nome" }, a.nome))),
+        el("div", { class: "quem" }, el("h2", { class: "nome-emp" }, nomeExibicao(a)), el("span", { class: "sigla-chip" }, rot(a)))),
       el("p", { class: "sem-sinal" }, `Sem sinal ${semSinalQuando(tf)}. Quando aparecer, ele fica marcado na sua lista.`),
       el("div", { class: "fotos" }, el("div", { class: "foto" }, el("div", { class: "grafico" }))),
       el("p", { class: "aviso-carta" }, "Histórico não é garantia. Não é recomendação."));
@@ -326,7 +340,7 @@
     contarMatches();
     desenhar();
     const prox = baralho[0];
-    anunciar(`${d === "match" ? "Match" : "Não"}: ${rot(i)}.` + (prox ? ` Próxima: ${rot(prox)}.` : " Fim das cartas."));
+    anunciar(`${d === "match" ? "Match" : "Não"}: ${nomeExibicao(i)}.` + (prox ? ` Próxima: ${nomeExibicao(prox)}.` : " Fim das cartas."));
   }
 
   function voltar() {
@@ -340,7 +354,7 @@
     P.tf = u.i.tf; P.lado = u.i.lado; P.mercado = u.mercado;
     gravarP(); sincronizar();
     desenhar();
-    anunciar(`De volta: ${rot(u.i)}.`);
+    anunciar(`De volta: ${nomeExibicao(u.i)}.`);
   }
 
   const precoDe = (a) => a?.parcial?.ultimo ?? a?.ultimo ?? null;
@@ -366,7 +380,7 @@
         if (arrastavel) c.classList.add("arrastando");
       }
       if (!arrastavel) return;
-      c.style.transform = `translateX(${dx}px) rotate(${dx / 24}deg)`;
+      c.style.transform = `translateX(${dx}px) rotate(${dx / (innerWidth >= 900 ? 70 : 24)}deg)`;
       c.style.setProperty("--match", String(Math.max(0, Math.min(1, dx / limite()))));
       c.style.setProperty("--nao", String(Math.max(0, Math.min(1, -dx / limite()))));
     });
@@ -376,7 +390,7 @@
       c.classList.remove("arrastando");
       const dt = performance.now() - t0;
       if (ev.type === "pointerup" && !moveu && dt < 600) {
-        const r = c.getBoundingClientRect();
+        const r = (c.querySelector(".fotos") ?? c).getBoundingClientRect();
         trocarFoto(c, ev.clientX >= r.left + r.width / 2 ? 1 : -1);
         return;
       }
@@ -398,7 +412,7 @@
     animando = true;
     c.style.setProperty(d === "match" ? "--match" : "--nao", "1");
     c.style.transition = "transform .28s ease-in, opacity .28s ease-in";
-    c.style.transform = `translateX(${d === "match" ? "" : "-"}${innerWidth}px) rotate(${d === "match" ? 18 : -18}deg)`;
+    c.style.transform = `translateX(${d === "match" ? "" : "-"}${innerWidth}px) rotate(${(d === "match" ? 1 : -1) * (innerWidth >= 900 ? 6 : 18)}deg)`;
     c.style.opacity = "0";
     setTimeout(() => {
       animando = false; decidir(d, item);
@@ -451,7 +465,7 @@
     const corpo = el("div", {},
       el("p", { class: "forte" }, i.simples?.titulo ?? i.setupNome ?? i.setup),
       el("p", {}, i.simples?.frase ?? ""),
-      el("p", {}, `Este mesmo sinal já apareceu ${i.n} vezes em ${rot(i)}. Em ${i.ganhos} deu certo: o preço ${compra ? "subiu" : "caiu"} até ${prazoTxt(i)} depois.`),
+      el("p", {}, `Este mesmo sinal já apareceu ${i.n} vezes em ${nomeExibicao(i)}. Em ${i.ganhos} deu certo: o preço ${compra ? "subiu" : "caiu"} até ${prazoTxt(i)} depois.`),
       el("div", { class: "legenda-pontos" }, el("i", { style: "background:var(--alta)" }), "Verde: quando o sinal apareceu"),
       el("div", { class: "legenda-pontos" }, el("i", { style: "background:var(--baixa)" }), `Vermelho: ${prazoTxt(i)} depois`),
       el("p", {}, `Média de ${pct(i.medio)} por vez, sem custos (corretagem, taxas e impostos).`),
@@ -542,7 +556,7 @@
     }
     const primeiro = itens.find((x) => x.lado === lado) ?? itens[0];
     mostrar(primeiro);
-    vivo = abrirFolha({ titulo: rot(a), corpo, aoFechar: () => limparCartas(grupo), rotulo: `${rot(a)}, ${a.nome}` });
+    vivo = abrirFolha({ titulo: nomeExibicao(a), corpo, aoFechar: () => limparCartas(grupo), rotulo: `${nomeExibicao(a)}, ${rot(a)}` });
   }
 
   // ------------------------------------------------------------- Minhas ações
@@ -588,9 +602,9 @@
   function linhaAtivo(a, { comMini }) {
     const fav = ehFavorito(a.ticker);
     return el("li", {},
-      el("button", { class: "linha", onclick: () => abrirAtivo(a.ticker), "aria-label": `Abrir ${rot(a)}, ${a.nome}` },
+      el("button", { class: "linha", onclick: () => abrirAtivo(a.ticker), "aria-label": `Abrir ${nomeExibicao(a)}, ${rot(a)}` },
         logo(a.ticker, rot(a), 44),
-        el("div", { class: "meio" }, el("b", { class: "sigla" }, rot(a)), el("div", { class: "sub" }, a.nome), selo(a.ticker)),
+        el("div", { class: "meio" }, el("b", { class: "sigla" }, nomeExibicao(a)), el("div", { class: "sub" }, rot(a)), selo(a.ticker)),
         comMini ? miniGrafico(a.ticker) : null),
       el("button", { class: `btn-mini${fav ? " on" : ""}`, "data-tk": a.ticker, "aria-pressed": String(fav), "aria-label": fav ? `Tirar ${rot(a)} da lista` : `Acompanhar ${rot(a)}`,
         onclick: () => alternarFavorito(a.ticker) },
@@ -634,10 +648,11 @@
       let desde = agora && m.preco ? (agora / m.preco - 1) * 100 : null;
       if (desde != null && m.lado === "venda") desde = -desde;
       ul.append(el("li", {},
-        el("button", { class: "linha", onclick: () => abrirAtivo(m.ticker, { lado: m.lado, tf: m.tf }), "aria-label": `Abrir ${rot(a)}` },
+        el("button", { class: "linha", onclick: () => abrirAtivo(m.ticker, { lado: m.lado, tf: m.tf }), "aria-label": `Abrir ${nomeExibicao(a)}, ${rot(a)}` },
           logo(m.ticker, rot(a), 44),
           el("div", { class: "meio" },
-            el("b", { class: "sigla" }, rot(a)),
+            el("b", { class: "sigla" }, nomeExibicao(a)),
+            el("div", { class: "sub" }, rot(a)),
             el("div", { class: "sub livre" }, `${m.lado === "compra" ? "Compra" : "Venda"} · deu certo ${m.ganhos} de ${m.n}${m.tf === "W" ? " em 8 semanas" : ""}`)),
           el("div", { class: "dir" }, desde == null ? null : [el("b", { class: desde >= 0 ? "alta" : "baixa" }, pct(desde)), el("div", { class: "sub" }, `desde o match${m.em ? ` (${dataCurta(dataLocal(m.em))})` : ""}`)])),
         el("button", { class: "btn-mini", "aria-label": `Remover ${rot(a)}`, onclick: () => {
